@@ -1,10 +1,20 @@
 # Anizium for webOS
 
-[Türkçe](README.md) · **English** · [Download the latest release](https://github.com/mert-ayhan/anizium-webos/releases/latest)
+[Türkçe](README.md) · **English** · [Install with an AI assistant](#install-with-an-ai-assistant) · [Download the latest release](https://github.com/mert-ayhan/anizium-webos/releases/latest)
 
 An independent [Anizium](https://anizium.co/) client for LG webOS TVs with a Turkish interface. Search the catalogue, switch profiles, manage your watchlist and resume episodes with the TV remote. You can turn off your computer after installation.
 
 Tested on webOS 6 with a 1920 × 1080 interface. You need an internet connection and an Anizium account. Anizium manages profiles, subscriptions and content access. This is a community project independent of Anizium and LG.
+
+## Screenshots
+
+Captured on an LG webOS TV using a sample viewing history and search query.
+
+[![Home screen with the Continue Watching row, episode numbers and progress bars](docs/screenshots/home.jpg)](docs/screenshots/home.jpg)
+
+| Season and episode selection | Search results |
+| :---: | :---: |
+| [![Demon Slayer season tabs with episode three selected](docs/screenshots/episodes.jpg)](docs/screenshots/episodes.jpg) | [![Series and films matching a search for Dragon Ball](docs/screenshots/search.jpg)](docs/screenshots/search.jpg) |
 
 ## Install with an AI assistant
 

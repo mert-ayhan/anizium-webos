@@ -1,10 +1,20 @@
 # Anizium for webOS
 
-**Türkçe** · [English](README.en.md) · [Son sürümü indir](https://github.com/mert-ayhan/anizium-webos/releases/latest)
+**Türkçe** · [English](README.en.md) · [Yapay zekâ ile kurulum](#yapay-zekâ-ile-kurulum) · [Son sürümü indir](https://github.com/mert-ayhan/anizium-webos/releases/latest)
 
 LG webOS TV için bağımsız, Türkçe arayüzlü bir [Anizium](https://anizium.co/) istemcisi. Kumandayla anime arayabilir, profilini ve listeni yönetebilir, bölümleri kaldığın yerden izleyebilirsin. Kurulumdan sonra bilgisayarın açık kalması gerekmez.
 
 Uygulama webOS 6 üzerinde 1920 × 1080 arayüzle test edildi. İnternet bağlantısı ve Anizium hesabı gerekir. Profil, abonelik ve içerik erişimini Anizium belirler. Bu proje Anizium veya LG tarafından yayımlanmıyor.
+
+## Ekran görüntüleri
+
+Görüntüler LG webOS TV'den alındı. İzleme geçmişi ve arama terimi bu tanıtım için oluşturuldu.
+
+[![Ana sayfada İzlemeye Devam Et satırı, sıradaki bölüm numaraları ve ilerleme çubukları](docs/screenshots/home.jpg)](docs/screenshots/home.jpg)
+
+| Sezon ve bölüm seçimi | Arama sonuçları |
+| :---: | :---: |
+| [![Demon Slayer detaylarında sezonlar ve seçili üçüncü bölüm](docs/screenshots/episodes.jpg)](docs/screenshots/episodes.jpg) | [![Dragon Ball aramasında bulunan dizi ve filmler](docs/screenshots/search.jpg)](docs/screenshots/search.jpg) |
 
 ## Yapay zekâ ile kurulum
 
