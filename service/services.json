@@ -1,0 +1,9 @@
+{
+  "id": "co.anizium.tv.service",
+  "description": "Anizium TV Local Shell Service",
+  "services": [
+    {
+      "name": "co.anizium.tv.service"
+    }
+  ]
+}
