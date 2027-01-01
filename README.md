@@ -4,7 +4,7 @@
 
 LG webOS TV için bağımsız, Türkçe arayüzlü bir [Anizium](https://anizium.co/) istemcisi. Kumandayla anime arayabilir, profilini ve listeni yönetebilir, bölümleri kaldığın yerden izleyebilirsin. Kurulumdan sonra bilgisayarın açık kalması gerekmez.
 
-Uygulama webOS 6 üzerinde 1920 × 1080 arayüzle test edildi. İnternet bağlantısı ve Anizium hesabı gerekir. Profil, abonelik ve içerik erişimini Anizium belirler. Bu proje Anizium veya LG tarafından yayımlanmıyor.
+Tek paket, 2014'teki webOS 1'den başlayarak bütün webOS TV sürümleri için hazırlandı. [Hangi sürümlerde denendiğine](#desteklenen-sürümler) bak. İnternet bağlantısı ve Anizium hesabı gerekir. Profil, abonelik ve içerik erişimini Anizium belirler. Bu proje Anizium veya LG tarafından yayımlanmıyor.
 
 ## Ekran görüntüleri
 
@@ -15,6 +15,17 @@ Görüntüler LG webOS TV'den alındı. İzleme geçmişi ve arama terimi bu tan
 | Sezon ve bölüm seçimi | Arama sonuçları |
 | :---: | :---: |
 | [![Demon Slayer detaylarında sezonlar ve seçili üçüncü bölüm](docs/screenshots/episodes.jpg)](docs/screenshots/episodes.jpg) | [![Dragon Ball aramasında bulunan dizi ve filmler](docs/screenshots/search.jpg)](docs/screenshots/search.jpg) |
+
+## Desteklenen sürümler
+
+| webOS | TV yılı | Nasıl denendi |
+| --- | --- | --- |
+| 6 | 2021 | Gerçek TV'de, gerçek bölümlerle |
+| 2, 3, 4, 5 | 2015–2020 | Bilgisayarda, aynı kuşak tarayıcı motoru ve Node.js sürümüyle. Arayüz yapay veriyle, yerel servis Anizium'un sunucularıyla sınandı |
+| 1 | 2014 | Bilgisayarda, yalnızca yerel servis |
+| 22 ve sonrası | 2022+ | Bilgisayarda, güncel Chromium ve Node.js ile |
+
+webOS 6 dışındaki sürümlerde video oynatma henüz gerçek bir TV'de doğrulanmadı. Denersen TV modelini, webOS sürümünü ve sonucu [Issues](https://github.com/mert-ayhan/anizium-webos/issues) sayfasına yazabilirsin. Eski modeller 4K veya yüksek bit hızlı videoyu açamayabilir, bu durumda **Kalite** menüsünden daha düşük bir seçenek dene.
 
 ## Yapay zekâ ile kurulum
 
@@ -44,7 +55,7 @@ Uygulama açılınca gerekiyorsa TV'den Anizium hesabına giriş yap. Kurulum ta
 
 ## Elle kurulum
 
-1. [Sürümler](https://github.com/mert-ayhan/anizium-webos/releases/latest) sayfasındaki **Assets** bölümünden `co.anizium.tv_1.0.1_all.ipk` dosyasını indir.
+1. [Sürümler](https://github.com/mert-ayhan/anizium-webos/releases/latest) sayfasındaki **Assets** bölümünden `co.anizium.tv_1.1.0_all.ipk` dosyasını indir.
 2. TV ile bilgisayarı aynı ağa bağla. LG'nin [Developer Mode rehberini](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) izleyerek TV'de geliştirici modunu aç. Yeniden başlatma istenirse TV'yi yeniden başlat.
 3. Bilgisayarında [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-introduction) ile aşağıdaki komutları çalıştır. Kurulum sihirbazında **add** seç. Hedef adı olarak `lgtv`, adres olarak TV'de gördüğün IP'yi, bağlantı noktası olarak `9922` ve kullanıcı adı olarak `prisoner` gir.
 
@@ -57,7 +68,7 @@ ares-setup-device
 
 ```sh
 ares-novacom --device lgtv --getkey
-ares-install --device lgtv co.anizium.tv_1.0.1_all.ipk
+ares-install --device lgtv co.anizium.tv_1.1.0_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 
@@ -91,12 +102,12 @@ npm test
 npm run package
 ```
 
-Paket `dist/` altına yazılır. Eşleştirdiğin cihazın adı `lgtv` ise `npm run install-tv` ve `npm run launch` ile kurup açabilirsin. Testler yapay verilerle çalışır. `npm run check:provider` ayrıca internet üzerinden sağlayıcının güncel betiklerini doğrular. TV veya oturum gerekmez.
+Paket `dist/` altına yazılır. Eşleştirdiğin cihazın adı `lgtv` ise `npm run install-tv` ve `npm run launch` ile kurup açabilirsin. Testler yapay verilerle çalışır. `npm run check:provider` ayrıca internet üzerinden sağlayıcının güncel istemcisini ve oynatıcı sayfasını doğrular. TV veya oturum gerekmez.
 
 ## Gizlilik ve sorun giderme
 
 - Oturum bilgisi ve seçili profil TV'de saklanır. Ortak kullanılan TV'de **Profil → Oturumu Kapat** seçeneğini kullan. Hata bildirirken hesap, IP adresi, eşleştirme kodu, ağ kaydı veya imzalı video bağlantısı paylaşma.
-- Yerel webOS servisi yalnızca TV'nin kendi ağ arayüzünde (`127.0.0.1:18420`) çalışır. Bazı medya isteklerini TV üzerinde iletir. Geçici bağlantıları bellekte tutar.
+- Yerel webOS servisi yalnızca TV'nin kendi ağ arayüzünde (`127.0.0.1:18420`) çalışır. Video ve altyazı isteklerini, webOS 1–3'te ayrıca Anizium API isteklerini TV üzerinde iletir. Geçici bağlantıları bellekte tutar.
 - Oynatma sorunu yaşarsan **Kaynağı Değiştir** seçeneğini dene. İstemci yüklenemiyorsa internet bağlantını ve yeni sürüm olup olmadığını kontrol et. Anizium betiklerini değiştirdiğinde uyumluluk denetimi güncelleme gerektirebilir.
 
 ## Lisans

@@ -1,19 +1,26 @@
-﻿'use strict';
+'use strict';
 
 const Thumbnails = (() => {
   const cache = new Map();
   const pending = new Set();
   let wanted = new Map(), timer, worker;
-  function draw(canvas, bitmap) {
+  let loading = false;
+  // Without a worker, decode one image at a time to spare the TV's memory.
+  function next() {
+    loading = false;
+    pump();
+  }
+  function draw(canvas, bitmap, done) {
     if (bitmap) canvas.getContext('2d').drawImage(bitmap, 0, 0);
     else {
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
-        if (canvas.isConnected) canvas.getContext('2d').drawImage(img, 0, 0, 352, 198);
+        if (document.contains(canvas)) canvas.getContext('2d').drawImage(img, 0, 0, 352, 198);
+        if (done) done();
       };
       img.onerror = () => {
-        if (!canvas.isConnected || !canvas.fallback || img.src === canvas.fallback) return;
+        if (!document.contains(canvas) || !canvas.fallback || img.src === canvas.fallback) return done && done();
         img.src = canvas.fallback;
       };
       img.src = canvas.source;
@@ -25,8 +32,11 @@ const Thumbnails = (() => {
       if (pending.size >= 3) break;
       if (pending.has(url)) continue;
       if (!worker) {
-        nodes.forEach(n => draw(n));
+        if (loading) break;
+        loading = true;
         wanted.delete(url);
+        nodes.forEach((n, i) => draw(n, null, i ? null : next));
+        break;
       } else {
         pending.add(url);
         worker.postMessage({url});
@@ -79,7 +89,8 @@ const Thumbnails = (() => {
       draw(node, bitmap);
     }
   }
-  try {
+  // webOS 5 added everything the worker needs.
+  if (window.createImageBitmap && window.AbortController) try {
     worker = new Worker('/tv/thumbnail-worker.js');
     worker.onmessage = ({data}) => {
       const {url, bitmap} = data;
@@ -93,7 +104,7 @@ const Thumbnails = (() => {
         cache.set(url, bitmap);
       }
       const nodes = wanted.get(url) || [];
-      for (const node of nodes) if (node.isConnected) draw(node, bitmap);
+      for (const node of nodes) if (document.contains(node)) draw(node, bitmap);
       wanted.delete(url);
       pump();
     };

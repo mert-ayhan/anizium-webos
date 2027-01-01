@@ -1,6 +1,6 @@
-﻿'use strict';
+'use strict';
 
-window.apiHost = ['https://api.anizium.co'];
+window.apiHost = [window.legacyTV ? location.origin + '/tv/api' : 'https://api.anizium.co'];
 window.adminHost = 'https://x.anizium.co';
 window._klaus = {site: 'main', language_value: 'tr'};
 window._cache_links = {};
@@ -206,8 +206,8 @@ const Catalog = (() => {
       clearTimeout(pendingImage);
       pendingImage = setTimeout(() => {
         if (UI.current() !== homePage || homePage.rows !== rows || Cinema.active()) return;
-        const img = document.querySelector('.hero img');
-        if (img && img.src !== picture(top)) img.src = picture(top);
+        const image = document.querySelector('.backdrop');
+        if (image) UI.backdrop(image, picture(top));
       }, 300);
     };
   }

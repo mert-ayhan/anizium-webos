@@ -4,6 +4,9 @@ const fs = require('node:fs')
 const path = require('node:path')
 const {execFileSync} = require('node:child_process')
 const esbuild = require('esbuild')
+const babel = require('@babel/core')
+const css = require('lightningcss')
+const acorn = require('acorn')
 
 const root = path.resolve(__dirname, '..')
 process.chdir(root)
@@ -19,33 +22,47 @@ function write(file, bytes) {
 }
 const read = file => fs.readFileSync(file, 'utf8')
 
-function build() {
+// webOS 1 and 2 use WebKit from 2013 and 2014, so every TV gets the same ES5.
+function es5(code) {
+  return babel.transformSync(code, {
+    babelrc:false, configFile:false, sourceType:'script', comments:false,
+    presets:[[require.resolve('@babel/preset-env'), {targets:{safari:'7'}, modules:false}]]
+  }).code
+}
+function script(file, code) {
+  acorn.parse(code, {ecmaVersion:5})
+  write(file, code)
+}
+
+function stageApp() {
   const files = [
     'app/appinfo.json', 'app/index.html', 'app/assets/favicon.png',
     'app/icon.png', 'app/largeIcon.png', 'app/splash.png',
-    'service/package.json', 'service/services.json', 'service/service.js', 'service/media.js',
-    ...['catalog.js', 'embed-init.js', 'player.html', 'player.js', 'polyfills.js', 'shell.html',
-      'thumbnail-worker.js', 'thumbnails.js', 'tv-remote.js', 'tv-style.css'].map(f => 'service/tv/' + f)
+    'service/package.json', 'service/services.json', 'service/ca.json', 'service/tv/shell.html'
   ]
   for (const file of files) write(file, fs.readFileSync(file))
-  const vendor = 'service/tv/vendor/'
-  write(vendor + 'jquery.min.js', read('node_modules/jquery/dist/jquery.min.js'))
-  for (const [output, file] of [['art.js', 'artplayer/dist/artplayer.js'], ['hls.js', 'hls.js/dist/hls.min.js']]) {
-    const compiled = esbuild.transformSync(read('node_modules/' + file), {
-      target:'chrome79', minify:true, legalComments:'inline'
-    })
-    write(vendor + output, compiled.code)
+  for (const name of ['service', 'net', 'provider', 'media', 'source', 'api']) {
+    script('service/' + name + '.js', read('service/' + name + '.js'))
   }
-  const provider = esbuild.buildSync({
-    entryPoints:['service/provider.js'], platform:'node', target:'node8.12',
-    format:'cjs', bundle:true, minify:true, legalComments:'inline', write:false
-  })
-  write('service/provider.js', provider.outputFiles[0].contents)
+  for (const name of ['catalog', 'player', 'tv-remote', 'thumbnails', 'thumbnail-worker']) {
+    script('service/tv/' + name + '.js', es5(read('service/tv/' + name + '.js')))
+  }
+  script('service/tv/polyfills.js', esbuild.buildSync({
+    entryPoints:['service/tv/polyfills.js'], bundle:true, format:'iife', target:'es5',
+    minify:true, legalComments:'inline', write:false
+  }).outputFiles[0].text)
+  script('service/tv/vendor/jquery.min.js', read('node_modules/jquery/dist/jquery.min.js'))
+  write('service/tv/tv-style.css', css.transform({
+    filename:'tv-style.css', code:fs.readFileSync('service/tv/tv-style.css'),
+    minify:true, targets:{safari:7 << 16, chrome:38 << 16}
+  }).code)
+}
+
+function build() {
+  stageApp()
   write('app/LICENSE.txt', read('LICENSE'))
-  const notices = [read('THIRD_PARTY.md'),
-    read('LICENSE').replace('2026 Anizium for webOS contributors', '2017-2026 Harvey Zhao (Artplayer)')]
-  for (const name of ['jquery', 'hls.js', 'sucrase', 'lines-and-columns', '@jridgewell/gen-mapping',
-    '@jridgewell/sourcemap-codec', '@jridgewell/resolve-uri', '@jridgewell/trace-mapping', 'ts-interface-checker']) {
+  const notices = [read('THIRD_PARTY.md')]
+  for (const name of ['jquery', 'core-js', '@babel/core']) {
     const base = 'node_modules/' + name + '/'
     notices.push(name + ' ' + JSON.parse(read(base + 'package.json')).version,
       read(base + (name === 'jquery' ? 'LICENSE.txt' : 'LICENSE')))
@@ -53,7 +70,7 @@ function build() {
   write('app/NOTICES.txt', notices.join('\n\n'))
   fs.mkdirSync('dist', {recursive:true})
   execFileSync(process.execPath, [require.resolve('@webos-tools/cli/bin/ares-package.js'),
-    path.join(stage, 'app'), path.join(stage, 'service'), '-o', path.join(root, 'dist')], {stdio:'inherit'})
+    '--no-minify', path.join(stage, 'app'), path.join(stage, 'service'), '-o', path.join(root, 'dist')], {stdio:'inherit'})
 }
 
 try {

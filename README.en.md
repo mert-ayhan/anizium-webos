@@ -4,7 +4,7 @@
 
 An independent [Anizium](https://anizium.co/) client for LG webOS TVs with a Turkish interface. Search the catalogue, switch profiles, manage your watchlist and resume episodes with the TV remote. You can turn off your computer after installation.
 
-Tested on webOS 6 with a 1920 × 1080 interface. You need an internet connection and an Anizium account. Anizium manages profiles, subscriptions and content access. This is a community project independent of Anizium and LG.
+One package is built for every webOS TV release since webOS 1 in 2014. See [which releases were tested](#supported-releases). You need an internet connection and an Anizium account. Anizium manages profiles, subscriptions and content access. This is a community project independent of Anizium and LG.
 
 ## Screenshots
 
@@ -15,6 +15,17 @@ Captured on an LG webOS TV using a sample viewing history and search query.
 | Season and episode selection | Search results |
 | :---: | :---: |
 | [![Demon Slayer season tabs with episode three selected](docs/screenshots/episodes.jpg)](docs/screenshots/episodes.jpg) | [![Series and films matching a search for Dragon Ball](docs/screenshots/search.jpg)](docs/screenshots/search.jpg) |
+
+## Supported releases
+
+| webOS | TV year | How it was tested |
+| --- | --- | --- |
+| 6 | 2021 | On a real TV with real episodes |
+| 2, 3, 4, 5 | 2015–2020 | On a computer with a browser engine and Node.js version of the same generation. The interface used synthetic data and the local service used Anizium's servers |
+| 1 | 2014 | On a computer, local service only |
+| 22 and later | 2022+ | On a computer with current Chromium and Node.js |
+
+Video playback has not been confirmed on a real TV other than webOS 6. If you try one, please report the TV model, webOS version and result under [Issues](https://github.com/mert-ayhan/anizium-webos/issues). Older models may not play 4K or high-bitrate video. Choose a lower option under **Kalite** in that case.
 
 ## Install with an AI assistant
 
@@ -45,7 +56,7 @@ When the app opens, sign in to Anizium on the TV if prompted. You can turn off y
 
 ## Manual installation
 
-1. Download `co.anizium.tv_1.0.1_all.ipk` from **Assets** on the [release page](https://github.com/mert-ayhan/anizium-webos/releases/latest).
+1. Download `co.anizium.tv_1.1.0_all.ipk` from **Assets** on the [release page](https://github.com/mert-ayhan/anizium-webos/releases/latest).
 2. Connect your TV and computer to the same network. Follow [LG's Developer Mode guide](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) and restart the TV if prompted.
 3. On your computer, run the commands below with the [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-introduction). Choose **add** in the setup wizard. Use `lgtv` as the device name, the IP address shown on the TV, port `9922` and username `prisoner`.
 
@@ -58,7 +69,7 @@ ares-setup-device
 
 ```sh
 ares-novacom --device lgtv --getkey
-ares-install --device lgtv co.anizium.tv_1.0.1_all.ipk
+ares-install --device lgtv co.anizium.tv_1.1.0_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 
@@ -92,12 +103,12 @@ npm test
 npm run package
 ```
 
-The IPK is written to `dist/`. With a paired target named `lgtv`, use `npm run install-tv` and `npm run launch`. Tests use synthetic data. The optional `npm run check:provider` checks live script compatibility over the internet without a TV or a signed-in account.
+The IPK is written to `dist/`. With a paired target named `lgtv`, use `npm run install-tv` and `npm run launch`. Tests use synthetic data. The optional `npm run check:provider` checks Anizium's live client and player page over the internet without a TV or a signed-in account.
 
 ## Privacy and troubleshooting
 
 - The TV stores your session and selected profile. On a shared TV, sign out under **Profil → Oturumu Kapat**. Keep account details, IP addresses, pairing codes, network traces and signed media links out of issue reports.
-- The local webOS service listens only on the TV's loopback interface (`127.0.0.1:18420`). It handles some media requests on the TV and holds temporary links in memory.
+- The local webOS service listens only on the TV's loopback interface (`127.0.0.1:18420`). It relays video and subtitle requests on the TV, plus Anizium API requests on webOS 1 to 3, and holds temporary links in memory.
 - If playback fails, try **Kaynağı Değiştir** to switch sources. If the client fails to load, check your connection and look for a new release. Changes to Anizium's web scripts may require an updated compatibility check.
 
 ## License

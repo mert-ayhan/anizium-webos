@@ -3,6 +3,8 @@ var http = require("http");
 var fs = require("fs");
 var path = require("path");
 var media = require("./media");
+var source = require("./source");
+var api = require("./api");
 var provider = require("./provider");
 
 var service = new Service("co.anizium.tv.service");
@@ -65,19 +67,27 @@ function createLocalServer(callback) {
       return;
     }
 
-    var script = /^\/tv\/vendor\/(client|embed)\.js$/.exec(pathname);
-    if (script) {
-      provider(script[1]).then(function (source) {
-        res.writeHead(200, {
+    lastRequest = Date.now();
+
+    if (pathname === "/tv/vendor/client.js") {
+      provider(function (error, code) {
+        res.writeHead(error ? 502 : 200, {
           "Content-Type": "application/javascript; charset=utf-8",
           "Cache-Control": "no-store",
           "Cross-Origin-Resource-Policy": "same-origin"
         });
-        res.end(source);
-      }, function () {
-        res.writeHead(502, {"Cache-Control": "no-store"});
-        res.end();
+        res.end(error ? "" : code);
       });
+      return;
+    }
+
+    if (pathname === "/tv/source") {
+      source(req, res);
+      return;
+    }
+
+    if (pathname.indexOf("/tv/api/") === 0) {
+      api(req, res, rawUrl.slice(7));
       return;
     }
 
@@ -90,7 +100,7 @@ function createLocalServer(callback) {
       return;
     }
 
-    if (pathname === "/tv/media" || pathname.indexOf("/tv/media/") === 0) {
+    if (pathname.indexOf("/tv/media/") === 0) {
       media(req, res, pathname);
       return;
     }
@@ -151,10 +161,26 @@ function createLocalServer(callback) {
   });
 }
 
+// The page holds a Luna subscription, which keeps this service running. Early
+// webOS releases may not offer the bridge to a page served over HTTP, so also
+// stay active while the page keeps sending its ping.
+var lastRequest = 0;
 var keepAliveInterval = null;
+var activity = null;
 function ensureKeepAlive() {
+  lastRequest = Date.now();
+  if (!activity) {
+    try {
+      service.activityManager.create("keepAlive", function (created) { activity = created; });
+    } catch (e) {}
+  }
   if (keepAliveInterval) return;
-  keepAliveInterval = setInterval(function () {}, 30000);
+  keepAliveInterval = setInterval(function () {
+    if (!activity || Date.now() - lastRequest < 90000) return;
+    var idle = activity;
+    activity = null;
+    try { service.activityManager.complete(idle, function () {}); } catch (e) {}
+  }, 30000);
 }
 
 service.register("start", function (message) {

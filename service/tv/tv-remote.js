@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 // Focus is a pair of indices, never a geometry search through the DOM.
 const UI = (() => {
@@ -24,6 +24,10 @@ const UI = (() => {
     if (text != null) node.textContent = text;
     if (parent) parent.appendChild(node);
     return node;
+  }
+  // A background crops to fill on every release. object-fit needs webOS 3.
+  function backdrop(node, image) {
+    node.style.backgroundImage = image ? 'url("' + encodeURI(decodeURI(image)).replace(/"/g, '%22') + '")' : '';
   }
   function button(parent, text, icon) {
     const b = el('button', '', parent);
@@ -84,7 +88,7 @@ const UI = (() => {
     if (page.hero) {
       const hero = el('section', 'hero', scroller);
       const h = page.hero;
-      if (h.image) el('img', 'backdrop', hero).src = h.image;
+      if (h.image) backdrop(el('div', 'backdrop', hero), h.image);
       el('div', 'shade', hero);
       const name = el('h1', '', hero, h.name);
       if (h.name.length > 24) name.className = 'long';
@@ -121,9 +125,7 @@ const UI = (() => {
           const b = button(row.node, item.label, item.icon);
           if (item.active) b.classList.add('active');
           if (item.image) {
-            const img = el('img', '', b);
-            img.src = item.image;
-            img.onerror = () => img.remove();
+            backdrop(el('i', 'avatar', b), item.image);
           }
           wire(b, r, c);
         });
@@ -264,6 +266,6 @@ const UI = (() => {
     e.preventDefault();
     if (page && !editing && !pending && !Cinema.active()) move(page.r + Math.sign(e.deltaY));
   }, {passive: false});
-  return {el, button, show, draw, toast, move, action, actions, field, rail, load, back,
+  return {el, button, backdrop, show, draw, toast, move, action, actions, field, rail, load, back,
     current: () => page, key};
 })();
