@@ -1,10 +1,10 @@
 # Anizium for webOS
 
-**Türkçe** · [English](README.en.md) · [Yapay zekâ ile kurulum](#yapay-zekâ-ile-kurulum) · [Son sürümü indir](https://github.com/mert-ayhan/anizium-webos/releases/latest)
+**Türkçe** · [English](README.en.md) · [Kurulum](#kurulum) · [Güncelleme](#güncelleme) · [Sorun giderme](#sorun-giderme) · [Son sürümü indir](https://github.com/mert-ayhan/anizium-webos/releases/latest)
 
 LG webOS TV için bağımsız, Türkçe arayüzlü bir [Anizium](https://anizium.co/) istemcisi. Kumandayla anime arayabilir, profilini ve listeni yönetebilir, bölümleri kaldığın yerden izleyebilirsin. Kurulumdan sonra bilgisayarın açık kalması gerekmez.
 
-Tek paket, 2014'teki webOS 1'den başlayarak bütün webOS TV sürümleri için hazırlandı. [Hangi sürümlerde denendiğine](#desteklenen-sürümler) bak. İnternet bağlantısı ve Anizium hesabı gerekir. Profil, abonelik ve içerik erişimini Anizium belirler. Bu proje Anizium veya LG tarafından yayımlanmıyor.
+İnternet bağlantısı ve Anizium hesabı gerekir. Profil, abonelik ve içerik erişimini Anizium belirler. Bu proje Anizium veya LG tarafından yayımlanmıyor.
 
 ## Ekran görüntüleri
 
@@ -18,20 +18,30 @@ Görüntüler LG webOS TV'den alındı. İzleme geçmişi ve arama terimi bu tan
 
 ## Desteklenen sürümler
 
+Tek paket, 2014'teki webOS 1'den başlayarak bütün webOS TV sürümleri için hazırlandı.
+
 | webOS | TV yılı | Nasıl denendi |
 | --- | --- | --- |
 | 6 | 2021 | Gerçek TV'de, gerçek bölümlerle |
-| 2, 3, 4, 5 | 2015–2020 | Bilgisayarda, aynı kuşak tarayıcı motoru ve Node.js sürümüyle. Arayüz yapay veriyle, yerel servis Anizium'un sunucularıyla sınandı |
-| 1 | 2014 | Bilgisayarda, yalnızca yerel servis |
+| 2, 3, 4, 5 | 2015–2020 | Bilgisayarda, aynı kuşak tarayıcı motoru ve Node.js sürümüyle |
 | 22 ve sonrası | 2022+ | Bilgisayarda, güncel Chromium ve Node.js ile |
+| 1 | 2014 | Bilgisayarda, yalnızca yerel servis |
 
-webOS 6 dışındaki sürümlerde video oynatma henüz gerçek bir TV'de doğrulanmadı. Denersen TV modelini, webOS sürümünü ve sonucu [Issues](https://github.com/mert-ayhan/anizium-webos/issues) sayfasına yazabilirsin. Eski modeller 4K veya yüksek bit hızlı videoyu açamayabilir, bu durumda **Kalite** menüsünden daha düşük bir seçenek dene.
+webOS 6 dışındaki sürümlerde video oynatma henüz gerçek bir TV'de doğrulanmadı. Denersen TV modelini, webOS sürümünü ve sonucu [Issues](https://github.com/mert-ayhan/anizium-webos/issues) sayfasına yaz.
 
-## Yapay zekâ ile kurulum
+## Kurulum
 
-1. TV ile bilgisayarını aynı ağa bağla. TV'de LG'nin **Developer Mode** uygulamasını aç, giriş yap ve **Dev Mode Status** seçeneğini etkinleştir. Gerekirse TV'yi yeniden başlat. [LG'nin kurulum rehberi](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) bu adımları ekran görüntüleriyle gösterir.
-2. Developer Mode'u tekrar aç, **Key Server** seçeneğini aç ve TV'nin IP adresini not et. Eşleştirme kodunu veya hesap şifreni sohbete yazma.
-3. Aşağıdaki promptu kopyala. `<TV_IP>` yerine TV'de gördüğün yerel IP adresini yaz ve promptu bilgisayarında terminal komutu çalıştırabilen bir yapay zekâ asistanına ver.
+### TV'yi hazırla
+
+1. TV ile bilgisayarını aynı ağa bağla.
+2. TV'de LG'nin **Developer Mode** uygulamasını aç, giriş yap ve **Dev Mode Status** seçeneğini etkinleştir. İstenirse TV'yi yeniden başlat. [LG'nin rehberi](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) bu adımları ekran görüntüleriyle gösterir.
+3. Developer Mode'u tekrar aç, **Key Server** seçeneğini etkinleştir ve ekrandaki IP adresini not et.
+
+Sonra aşağıdaki iki yoldan birini seç.
+
+### Yapay zekâ ile kurulum
+
+Promptu kopyala, `<TV_IP>` yerine TV'nin IP adresini yaz ve bilgisayarında terminal komutu çalıştırabilen bir yapay zekâ asistanına ver. Eşleştirme kodunu veya hesap şifreni sohbete yazma.
 
 ```text
 LG webOS TV'me Anizium for webOS'u kur ve aç. TV adresi <TV_IP>.
@@ -41,47 +51,97 @@ https://github.com/mert-ayhan/anizium-webos/releases/latest adresinden
 son kararlı sürümün .ipk dosyasını ve SHA256SUMS dosyasını indir.
 IPK'nın SHA-256 değerini doğrula. Değer eşleşmezse kurulumu durdur.
 
-Bilgisayarda LG webOS CLI'yi kontrol et, eksikse kur. Yalnızca verdiğim
-TV adresini kullan. Mevcut eşleştirme çalışıyorsa onu kullan. Yeni bir
-eşleştirme gerekirse kodu kendi terminalime girmem için beni yönlendir.
-Kodu sohbette isteme. Anizium hesabıma TV'den kendim giriş yapacağım.
+Bilgisayarda LG webOS CLI'yi (npm paketi @webos-tools/cli) kontrol et,
+eksikse kur. Yalnızca verdiğim TV adresini kullan. Mevcut eşleştirme
+çalışıyorsa onu kullan. Yeni bir eşleştirme gerekirse kodu kendi
+terminalime girmem için beni yönlendir. Kodu sohbette isteme.
 
 Uygulama zaten yüklüyse kaldırmadan güncelle. co.anizium.tv uygulamasını
 başlat ve TV'de çalıştığını doğrula. Kurulan sürümü ve sonucu bildir.
-Bir adımı kendin yapamıyorsan çalıştırmam gereken komutu göster.
+Anizium hesabıma TV'den kendim giriş yapacağım. Bir adımı kendin
+yapamıyorsan çalıştırmam gereken komutu göster.
 ```
 
-Uygulama açılınca gerekiyorsa TV'den Anizium hesabına giriş yap. Kurulum tamamlandığında bilgisayarını kapatabilirsin.
+### Elle kurulum
 
-## Elle kurulum
+1. Bilgisayarına Node.js 20 veya üzerini ve [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-introduction)'yi kur.
 
-1. [Sürümler](https://github.com/mert-ayhan/anizium-webos/releases/latest) sayfasındaki **Assets** bölümünden `co.anizium.tv_1.1.0_all.ipk` dosyasını indir.
-2. TV ile bilgisayarı aynı ağa bağla. LG'nin [Developer Mode rehberini](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) izleyerek TV'de geliştirici modunu aç. Yeniden başlatma istenirse TV'yi yeniden başlat.
-3. Bilgisayarında [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-introduction) ile aşağıdaki komutları çalıştır. Kurulum sihirbazında **add** seç. Hedef adı olarak `lgtv`, adres olarak TV'de gördüğün IP'yi, bağlantı noktası olarak `9922` ve kullanıcı adı olarak `prisoner` gir.
+   ```sh
+   npm install -g @webos-tools/cli
+   ares-config --profile tv
+   ```
 
-```sh
-ares-config --profile tv
-ares-setup-device
+2. TV'yi tanıt. Sihirbazda **add** seç. Ad olarak `lgtv`, adres olarak TV'nin IP'sini, bağlantı noktası olarak `9922`, kullanıcı adı olarak `prisoner` gir.
+
+   ```sh
+   ares-setup-device
+   ```
+
+3. Eşleştir. Komut istediğinde Developer Mode ekranındaki kodu gir.
+
+   ```sh
+   ares-novacom --device lgtv --getkey
+   ```
+
+4. [Son sürümün](https://github.com/mert-ayhan/anizium-webos/releases/latest) **Assets** bölümünden `co.anizium.tv_1.1.0_all.ipk` dosyasını indir. İndirdiğin klasörde kur ve aç.
+
+   ```sh
+   ares-install --device lgtv co.anizium.tv_1.1.0_all.ipk
+   ares-launch --device lgtv co.anizium.tv
+   ```
+
+Uygulama açılınca TV'den Anizium hesabına giriş yap. Bilgisayarını artık kapatabilirsin.
+
+## Güncelleme
+
+Uygulama kendini güncellemez. Yeni sürümü eskisinin üzerine kur. **Uygulamayı kaldırma**, kaldırırsan kayıtlı oturumun silinebilir.
+
+Yeni sürümlerden haberdar olmak için GitHub'da **Watch → Custom → Releases** seçeneğini aç.
+
+### Yapay zekâ ile güncelleme
+
+TV'yi ve TV'deki Developer Mode uygulamasını aç. Promptu kopyala, `<TV_IP>` yerine Developer Mode ekranındaki adresi yaz.
+
+```text
+LG webOS TV'mdeki Anizium for webOS uygulamasını (co.anizium.tv) son
+sürüme güncelle. TV adresi <TV_IP>. TV açık, Developer Mode etkin ve
+bilgisayarım TV ile aynı ağda. Bu bilgisayar TV ile daha önce eşleşmişti.
+
+Önce LG webOS CLI ile (npm paketi @webos-tools/cli) TV'de kurulu sürümü
+öğren. Kayıtlı cihazın IP adresi farklıysa yalnızca adresini düzelt.
+Eşleştirme çalışmıyorsa Key Server'ı açmam ve kodu kendi terminalime
+girmem için beni yönlendir. Kodu sohbette isteme.
+
+https://github.com/mert-ayhan/anizium-webos/releases/latest adresindeki
+son kararlı sürümle karşılaştır. Aynıysa bir şey kurma ve bana bildir.
+Yeniyse .ipk ve SHA256SUMS dosyalarını indir, IPK'nın SHA-256 değerini
+doğrula. Değer eşleşmezse dur.
+
+Çalışan uygulamayı kapat ve yeni IPK'yı üzerine kur. Kurulum hata verse
+bile uygulamayı bana sormadan kaldırma, oturumum silinebilir. Uygulamayı
+başlat, kurulu sürümü yeniden oku ve eski sürümü, yeni sürümü ve sürüm
+notlarındaki önemli değişiklikleri bildir.
 ```
 
-4. TV'deki Developer Mode uygulamasında **Key Server** seçeneğini aç. Aşağıdaki ilk komut istediğinde TV'deki kodu gir. Kurulum komutunu IPK dosyasını indirdiğin klasörde çalıştır.
+### Elle güncelleme
+
+Yeni IPK'yı indirdiğin klasörde çalıştır.
 
 ```sh
-ares-novacom --device lgtv --getkey
+ares-launch --device lgtv --close co.anizium.tv
 ares-install --device lgtv co.anizium.tv_1.1.0_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 
-**Güncellerken** çalışan uygulamayı `ares-launch -d lgtv -c co.anizium.tv` komutuyla kapat ve yeni IPK'yı kur. Uygulamayı kaldırmak kayıtlı oturumu silebilir. Developer Mode süresini TV'den takip et ve bitmeden **EXTEND** ile uzat.
+Kurulu sürümü görmek için `ares-install --device lgtv --listfull` komutunun çıktısında `co.anizium.tv` bölümündeki `version` satırına bak.
 
-## Kaldığın yerden devam etme
+### Developer Mode süresi
 
-- **İzlemeye Devam Et** kartı ve üst başlık, OK ile açılacak sezonu ve bölümü gösterir. İlerleme çubuğu o bölüme aittir.
-- Duraklattığında, bölümden çıktığında ve oynatma sırasında yaklaşık 30 saniyede bir konum Anizium'a kaydedilir. TV kayıtlı saniyeye ulaşana kadar görüntü ve ses kısa süre kapalı kalabilir.
-- Bir bölüm bittiğinde sıradaki izlenmemiş bölüm seçilir. Sezon sonunda sonraki sezona geçilir. Finali önce izlediysen atladığın bir bölüm listede kalır.
-- Yayımlanmış tüm bölümler bittiyse dizi devam listesinden kalkar. İzleme geçmişin korunur. Tekrar izlemek için aramadan **Detaylar** ekranını açıp bölümü seç.
+Developer Mode sınırlı bir süre açık kalır. Süre bittikten sonra TV yeniden başlarsa bu mod kapanır ve **uygulama TV'den silinir**. Kalan süreyi TV'deki Developer Mode uygulamasından takip et ve bitmeden **EXTEND** ile uzat. Uygulama silindiyse [kurulum](#kurulum) adımlarını tekrarla.
 
-## Kumanda
+## Kullanım
+
+### Kumanda
 
 | Tuş | Katalogda | Oynatıcıda |
 | --- | --- | --- |
@@ -91,6 +151,30 @@ ares-launch --device lgtv co.anizium.tv
 | OK | Seç veya klavyeyi aç | Duraklat, oynat veya menü seçimini uygula |
 | Kanal + / − | — | Sonraki veya önceki bölüm |
 | Geri | Önceki ekran | Menüyü kapat veya bölümden çık |
+
+### Kaldığın yerden devam etme
+
+- **İzlemeye Devam Et** kartı ve üst başlık, OK ile açılacak sezonu ve bölümü gösterir. İlerleme çubuğu o bölüme aittir.
+- Duraklattığında, bölümden çıktığında ve oynatma sırasında yaklaşık 30 saniyede bir konum Anizium'a kaydedilir. TV kayıtlı saniyeye ulaşana kadar görüntü ve ses kısa süre kapalı kalabilir.
+- Bir bölüm bittiğinde sıradaki izlenmemiş bölüm seçilir. Sezon sonunda sonraki sezona geçilir. Finali önce izlediysen atladığın bir bölüm listede kalır.
+- Yayımlanmış tüm bölümler bittiyse dizi devam listesinden kalkar. İzleme geçmişin korunur. Tekrar izlemek için aramadan **Detaylar** ekranını açıp bölümü seç.
+
+## Sorun giderme
+
+| Sorun | Ne yapmalı |
+| --- | --- |
+| **Anizium istemcisi yüklenemedi** | İnternet bağlantını kontrol edip **Tekrar Dene**'yi seç. Sürerse [uygulamayı güncelle](#güncelleme). Anizium kendi betiklerini değiştirdiğinde yeni sürüm gerekebilir. |
+| Video açılmıyor veya takılıyor | Hata ekranında **Kaynağı Değiştir**'i, oynatma sırasında menüdeki **Kaynak** düğmesini seç. Eski modeller 4K veya yüksek bit hızlı videoyu açamayabilir, **Kalite** menüsünden daha düşük bir seçenek dene. |
+| **Yerel TV servisi zaman aşımına uğradı** | OK ile tekrar dene. Sürerse TV'yi yeniden başlat. Önce Developer Mode süresinin bitmediğini kontrol et. |
+| Bilgisayar TV'ye bağlanamıyor | TV'nin açık ve aynı ağda olduğunu kontrol et. IP adresi değiştiyse `ares-setup-device` sihirbazında **modify** ile düzelt. Gerekirse **Key Server**'ı açıp yeniden eşleştir. |
+| Uygulama TV'den kayboldu | [Developer Mode süresi](#developer-mode-süresi) bitmiş olabilir. Modu yeniden etkinleştirip uygulamayı kur. |
+
+Sorun sürerse [Issues](https://github.com/mert-ayhan/anizium-webos/issues) sayfasına TV modelini, webOS sürümünü, uygulama sürümünü ve ekrandaki hatayı yaz. Hesap bilgisi, IP adresi, eşleştirme kodu, ağ kaydı veya imzalı video bağlantısı paylaşma.
+
+## Gizlilik
+
+- Oturum bilgisi ve seçili profil TV'de saklanır. Ortak kullanılan TV'de **Profil → Oturumu Kapat** seçeneğini kullan.
+- Yerel webOS servisi yalnızca TV'nin kendi ağ arayüzünde (`127.0.0.1:18420`) çalışır. Video ve altyazı isteklerini, webOS 1–3'te ayrıca Anizium API isteklerini TV üzerinde iletir. Geçici bağlantıları bellekte tutar.
 
 ## Kaynaktan derleme
 
@@ -103,12 +187,6 @@ npm run package
 ```
 
 Paket `dist/` altına yazılır. Eşleştirdiğin cihazın adı `lgtv` ise `npm run install-tv` ve `npm run launch` ile kurup açabilirsin. Testler yapay verilerle çalışır. `npm run check:provider` ayrıca internet üzerinden sağlayıcının güncel istemcisini ve oynatıcı sayfasını doğrular. TV veya oturum gerekmez.
-
-## Gizlilik ve sorun giderme
-
-- Oturum bilgisi ve seçili profil TV'de saklanır. Ortak kullanılan TV'de **Profil → Oturumu Kapat** seçeneğini kullan. Hata bildirirken hesap, IP adresi, eşleştirme kodu, ağ kaydı veya imzalı video bağlantısı paylaşma.
-- Yerel webOS servisi yalnızca TV'nin kendi ağ arayüzünde (`127.0.0.1:18420`) çalışır. Video ve altyazı isteklerini, webOS 1–3'te ayrıca Anizium API isteklerini TV üzerinde iletir. Geçici bağlantıları bellekte tutar.
-- Oynatma sorunu yaşarsan **Kaynağı Değiştir** seçeneğini dene. İstemci yüklenemiyorsa internet bağlantını ve yeni sürüm olup olmadığını kontrol et. Anizium betiklerini değiştirdiğinde uyumluluk denetimi güncelleme gerektirebilir.
 
 ## Lisans
 
