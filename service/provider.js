@@ -21,7 +21,7 @@ function client(source) {
   // templates or the desktop router do not require a new TV build.
   const functions = [
     ['e',230], ['a',220], ['i',349], ['r',397], ['f',1767], ['g',290], ['v',121],
-    ['h',193], ['bt',32], ['yt',414], ['xt',285], ['kt',137], ['_t',47], ['zt',1752]
+    ['h',193], ['St',32], ['Tt',414], ['At',285], ['Ct',137], ['Mt',47], ['Pt',2130]
   ];
   let offset = 0;
   const code = functions.map(pair => {
@@ -30,23 +30,19 @@ function client(source) {
     offset = start + pair[1];
     return source.slice(start, offset);
   }).join('\n');
-  verify(code, '8aaed5fc91fc84f3170af70f40a6d14e1ccdf9bfa9d010f7fa0e971fefb9382d');
-  return '(function(){var config;\n' + code + '\nwindow.aniziumRequest = _t;})();';
+  verify(code, 'f4194fae97d216983a14848addcf94aaef6bbbfe5aae6a3f945eaa5f2cae3f57');
+  return '(function(){var config;\n' + code + '\nwindow.aniziumRequest = Mt;})();';
 }
 
 function embed(source) {
-  verify(source, '550022ec52d0cb4726a5cbe88b652edf70f64fb6d2d71d61608f5f3c73d9d639');
+  verify(source, 'ab8a3886df9d5f1bd71cb0442abb2d31d052603b0e2674baa97eba3cb874130b');
   // Chrome 79 lacks optional chaining and nullish coalescing. The build
   // bundles Sucrase for the TV's Node runtime.
   const {transform} = require('sucrase');
   const code = source.replace('new URLSearchParams(location.search)', 'window.tvParams')
     .replace('/assets/vendor/artplayer-5.4.0.min.js', '/tv/vendor/art.js')
     .replace('/assets/vendor/hls-1.6.14.min.js', '/tv/vendor/hls.js')
-    .replace('/assets/skin/artplayer.css?v=2', 'https://x.anizium.co/assets/skin/artplayer.css?v=2')
-    .replace('backBufferLength: 60', 'backBufferLength: 15')
-    .replace('maxBufferLength: 60', 'maxBufferLength: 24')
-    .replace('maxMaxBufferLength: 120', 'maxMaxBufferLength: 45')
-    .replace('maxBufferSize: 80', 'maxBufferSize: 32');
+    .replace('/assets/skin/artplayer.css?v=2', 'https://x.anizium.co/assets/skin/artplayer.css?v=2');
   return transform(code, {transforms:[]}).code;
 }
 
@@ -75,7 +71,10 @@ function fetchSource(url) {
 module.exports = function load(name) {
   if (name !== 'client' && name !== 'embed') return Promise.reject(Error('Unknown script'));
   if (!cache.has(name)) {
-    const task = fetchSource(sources[name]).then(name === 'client' ? client : embed);
+    // Wi-Fi may still be settling when the TV opens the app.
+    const task = fetchSource(sources[name])
+      .catch(() => new Promise(resolve => setTimeout(resolve, 1000)).then(() => fetchSource(sources[name])))
+      .then(name === 'client' ? client : embed);
     cache.set(name, task);
     task.catch(() => cache.delete(name));
   }

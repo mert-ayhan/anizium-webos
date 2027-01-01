@@ -89,9 +89,7 @@ const Cinema = (() => {
     lastDraw = stallTime = 0;
     mode = '';
     hud.hidden = skip.hidden = true;
-    message.classList.toggle('resuming', !!resumeAt);
-    message.textContent = resumeAt ? format(resumeAt) + ' konumundan devam ediliyor…' : 'Bölüm yükleniyor…';
-    message.hidden = false;
+    showResume();
     const f = frame = document.createElement('iframe');
     f.title = job.title;
     f.tabIndex = -1;
@@ -117,9 +115,18 @@ const Cinema = (() => {
       video = v;
       attach(v);
     }, 120);
+    limit(f);
+  }
+  function limit(f) {
+    clearTimeout(timeout);
     timeout = setTimeout(() => {
       if (frame === f) fail(resumeAt ? 'Kayıtlı konuma gidilemedi.' : 'Video zamanında yüklenemedi.');
     }, 22000);
+  }
+  function showResume() {
+    message.classList.toggle('resuming', !!resumeAt);
+    message.textContent = resumeAt ? format(resumeAt) + ' konumundan devam ediliyor…' : 'Bölüm yükleniyor…';
+    message.hidden = false;
   }
   function fail(text) {
     if (!tried && !played) return launch(server === '1' ? '2' : '1', true);
@@ -137,9 +144,9 @@ const Cinema = (() => {
     ]);
   }
   function attach(v) {
-    const wasMuted = v.muted;
+    let wasMuted = v.muted;
     if (resumeAt) v.muted = true;
-    let started = false, nextAttempt = 0;
+    let started = false, running = false, nextAttempt = 0;
     function listen(name, fn) {
       v.addEventListener(name, () => { if (video === v) fn(); });
     }
@@ -182,10 +189,26 @@ const Cinema = (() => {
       message.hidden = true;
       if (!mode) reveal();
     }
-    listen('playing', () => { started = true; playing(); });
+    listen('playing', () => { started = running = true; playing(); });
+    // The embed replaces the source for a new quality, language or stalled
+    // link. webOS drops its early seek, so return to the position here.
+    listen('loadstart', () => {
+      const at = v.currentTime;
+      if (!played || resumeAt || !Number.isFinite(at) || at < 1) return;
+      resumeAt = at;
+      job.params.set_time = String(at);
+      started = false;
+      nextAttempt = stallTime = 0;
+      wasMuted = v.muted;
+      v.muted = true;
+      if (!running) return;
+      showResume();
+      limit(frame);
+    });
     listen('timeupdate', () => { if (started && resumeAt) playing(); });
     listen('seeked', () => { if (v.paused) persist(); });
     listen('pause', () => {
+      running = false;
       if (v.paused && !v.ended) persist();
       if (!mode && !v.ended && !resumeAt) reveal();
     });

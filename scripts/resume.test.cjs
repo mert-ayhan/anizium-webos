@@ -102,3 +102,34 @@ test('a new episode plays normally and a paused seek saves its final position', 
   assert.deepEqual(tv.seeks, [])
   assert.deepEqual(tv.saves, [14, 42])
 })
+
+test('a source replaced mid-episode returns to its position before anything is saved', () => {
+  const tv = setup()
+  tv.tick(0, 'playing')
+  tv.tick(300.5)
+  // The embed reports the old position while webOS loads the new source.
+  tv.tick(300.5, 'loadstart')
+  assert.equal(tv.video.muted, true)
+  tv.tick(0, 'playing')
+  tv.tick(.2)
+  assert.deepEqual(tv.seeks, [300.5])
+  tv.video.pause()
+  assert.deepEqual(tv.saves, [])
+  tv.video.paused = false
+  tv.tick(300.4)
+  assert.equal(tv.video.muted, false)
+  tv.tick(310)
+  tv.back()
+  assert.deepEqual(tv.saves, [310])
+})
+
+test('a source replaced while paused resumes only when the viewer presses OK', () => {
+  const tv = setup()
+  tv.tick(0, 'playing')
+  tv.tick(90)
+  tv.video.pause()
+  tv.tick(90, 'loadstart')
+  tv.back()
+  assert.deepEqual(tv.seeks, [])
+  assert.deepEqual(tv.saves, [90])
+})

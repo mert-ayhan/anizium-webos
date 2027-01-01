@@ -51,21 +51,34 @@
     // quality selection intact by adapting links before it builds the menus.
     client.onload = () => {
       const play = window.artPlayer;
-      window.artPlayer = async data => {
-        const items = data.groups.flatMap(group => group.items)
+      const originals = new Map();
+      async function relay(groups, keep) {
+        const items = groups.flatMap(group => group.items)
           .filter(item => /^https:\/\/p\.aniziumserver\.(sbs|site)\//i.test(item.link));
-        if (items.length) {
-          try {
-            const result = await fetch('/tv/media', {
-              method:'POST', headers:{'Content-Type':'application/json'},
-              body:JSON.stringify({embed:embed.origin, links:items.map(item => item.link)})
-            });
-            if (!result.ok) return fail();
-            const paths = await result.json();
-            host.mediaPath = paths[0];
-            items.forEach((item, i) => { item.link = location.origin + paths[i]; });
-          } catch (_) { return fail(); }
-        }
+        if (!items.length) return;
+        const result = await fetch('/tv/media', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({embed:embed.origin, links:items.map(item => item.link), keep})
+        });
+        if (!result.ok) throw Error('relay');
+        const paths = await result.json();
+        host.mediaPath = paths[0];
+        items.forEach((item, i) => {
+          const link = location.origin + paths[i];
+          originals.set(link, item.link);
+          item.link = link;
+        });
+      }
+      window.artPlayer = async data => {
+        // After a stall the embed asks for new links and plays them directly.
+        // Report the real host it should avoid, then relay the replacements.
+        const refresh = window._.refreshSources;
+        if (refresh) window._.refreshSources = async url => {
+          const sources = await refresh(originals.get(url) || url);
+          if (sources) await relay(sources.groups, new URL(url).pathname);
+          return sources;
+        };
+        try { await relay(data.groups); } catch (_) { return fail(); }
         return play(data);
       };
     };

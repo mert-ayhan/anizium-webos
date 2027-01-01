@@ -91,3 +91,18 @@ test('preserves HTTP denials without forwarding a provider error page', async t 
   assert.equal(result.status, 403)
   assert.equal(result.text, '')
 })
+
+test('a refresh keeps only the source being replaced available', async t => {
+  const {send} = await setup(t, () => [200, 'abc'])
+  const post = async (name, keep) => JSON.parse((await send('/tv/media', 'POST', JSON.stringify({
+    embed:'https://x.anizium.co', links:['https://p.aniziumserver.site/' + name + '.mp4'], keep
+  }))).text)[0]
+  const first = await post('first')
+  const second = await post('second', first)
+  assert.equal((await send(first)).status, 200)
+  const third = await post('third', second)
+  assert.equal((await send(first)).status, 404)
+  assert.equal((await send(second)).status, 200)
+  await send(third, 'DELETE')
+  assert.equal((await send(second)).status, 404)
+})

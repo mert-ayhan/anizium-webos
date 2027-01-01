@@ -1,12 +1,12 @@
 {
   "name": "anizium-webos",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Unofficial Turkish-language Anizium client for LG webOS TV",
   "engines": {"node": ">=22.14"},
   "scripts": {
     "package": "node scripts/build.cjs",
-    "install-tv": "ares-install -d lgtv dist/co.anizium.tv_1.0.0_all.ipk",
+    "install-tv": "ares-install -d lgtv dist/co.anizium.tv_1.0.1_all.ipk",
     "test": "node --test scripts/*.test.cjs",
     "launch": "ares-launch -d lgtv co.anizium.tv",
     "close": "ares-launch -d lgtv -c co.anizium.tv",

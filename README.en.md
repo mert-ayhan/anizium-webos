@@ -45,7 +45,7 @@ When the app opens, sign in to Anizium on the TV if prompted. You can turn off y
 
 ## Manual installation
 
-1. Download `co.anizium.tv_1.0.0_all.ipk` from **Assets** on the [release page](https://github.com/mert-ayhan/anizium-webos/releases/latest).
+1. Download `co.anizium.tv_1.0.1_all.ipk` from **Assets** on the [release page](https://github.com/mert-ayhan/anizium-webos/releases/latest).
 2. Connect your TV and computer to the same network. Follow [LG's Developer Mode guide](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) and restart the TV if prompted.
 3. On your computer, run the commands below with the [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-introduction). Choose **add** in the setup wizard. Use `lgtv` as the device name, the IP address shown on the TV, port `9922` and username `prisoner`.
 
@@ -58,7 +58,7 @@ ares-setup-device
 
 ```sh
 ares-novacom --device lgtv --getkey
-ares-install --device lgtv co.anizium.tv_1.0.0_all.ipk
+ares-install --device lgtv co.anizium.tv_1.0.1_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 

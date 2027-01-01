@@ -44,7 +44,7 @@ Uygulama açılınca gerekiyorsa TV'den Anizium hesabına giriş yap. Kurulum ta
 
 ## Elle kurulum
 
-1. [Sürümler](https://github.com/mert-ayhan/anizium-webos/releases/latest) sayfasındaki **Assets** bölümünden `co.anizium.tv_1.0.0_all.ipk` dosyasını indir.
+1. [Sürümler](https://github.com/mert-ayhan/anizium-webos/releases/latest) sayfasındaki **Assets** bölümünden `co.anizium.tv_1.0.1_all.ipk` dosyasını indir.
 2. TV ile bilgisayarı aynı ağa bağla. LG'nin [Developer Mode rehberini](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) izleyerek TV'de geliştirici modunu aç. Yeniden başlatma istenirse TV'yi yeniden başlat.
 3. Bilgisayarında [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-introduction) ile aşağıdaki komutları çalıştır. Kurulum sihirbazında **add** seç. Hedef adı olarak `lgtv`, adres olarak TV'de gördüğün IP'yi, bağlantı noktası olarak `9922` ve kullanıcı adı olarak `prisoner` gir.
 
@@ -57,7 +57,7 @@ ares-setup-device
 
 ```sh
 ares-novacom --device lgtv --getkey
-ares-install --device lgtv co.anizium.tv_1.0.0_all.ipk
+ares-install --device lgtv co.anizium.tv_1.0.1_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 

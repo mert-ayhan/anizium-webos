@@ -42,6 +42,11 @@ function register(req, res) {
           !data.links.length || data.links.length > 64) return end(res, 400);
       const prefix = '/tv/media/' + randomBytes(16).toString('hex') + '/';
       const files = new Map();
+      // A refresh may still fall back to the source it replaces.
+      if (playback && playback.has(data.keep)) {
+        const old = data.keep.slice(0, data.keep.lastIndexOf('/') + 1);
+        playback.forEach((url, path) => { if (path.startsWith(old)) files.set(path, url); });
+      }
       const paths = data.links.map((link, i) => {
         const url = new URL(link);
         const ext = url.pathname.match(/\.(mp4|m3u8)$/i);
