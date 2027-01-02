@@ -23,12 +23,12 @@ Tek paket, 2014'teki webOS 1'den başlayarak bütün webOS TV sürümleri için 
 | webOS | TV yılı | Nasıl denendi |
 | --- | --- | --- |
 | 6 | 2021 | Gerçek TV'de, gerçek bölümlerle |
-| 2 | 2015 | LG'nin webOS 2.2.3 yazılımıyla çalışan sanal TV'de, gerçek bölümlerle |
+| 2 | 2015 | Gerçek TV'de (webOS 2.2.3) bir kullanıcı tarafından, ayrıca sanal TV'de |
 | 3, 4, 5 | 2016–2020 | Bilgisayarda, aynı kuşak tarayıcı motoru ve Node.js sürümüyle |
 | 22 ve sonrası | 2022+ | Bilgisayarda, güncel Chromium ve Node.js ile |
 | 1 | 2014 | Bilgisayarda, yalnızca yerel servis |
 
-webOS 6 dışındaki sürümlerde video oynatma henüz gerçek bir TV'de doğrulanmadı. Denersen TV modelini, webOS sürümünü ve sonucu [Issues](https://github.com/mert-ayhan/anizium-webos/issues) sayfasına yaz.
+webOS 2 ve 6 dışındaki sürümlerde video oynatma henüz gerçek bir TV'de doğrulanmadı. Denersen TV modelini, webOS sürümünü ve sonucu [Issues](https://github.com/mert-ayhan/anizium-webos/issues) sayfasına yaz.
 
 ## Kurulum
 
@@ -84,10 +84,10 @@ yapamıyorsan çalıştırmam gereken komutu göster.
    ares-novacom --device lgtv --getkey
    ```
 
-4. [Son sürümün](https://github.com/mert-ayhan/anizium-webos/releases/latest) **Assets** bölümünden `co.anizium.tv_1.1.4_all.ipk` dosyasını indir. İndirdiğin klasörde kur ve aç.
+4. [Son sürümün](https://github.com/mert-ayhan/anizium-webos/releases/latest) **Assets** bölümünden `co.anizium.tv_1.1.5_all.ipk` dosyasını indir. İndirdiğin klasörde kur ve aç.
 
    ```sh
-   ares-install --device lgtv co.anizium.tv_1.1.4_all.ipk
+   ares-install --device lgtv co.anizium.tv_1.1.5_all.ipk
    ares-launch --device lgtv co.anizium.tv
    ```
 
@@ -130,7 +130,7 @@ Yeni IPK'yı indirdiğin klasörde çalıştır.
 
 ```sh
 ares-launch --device lgtv --close co.anizium.tv
-ares-install --device lgtv co.anizium.tv_1.1.4_all.ipk
+ares-install --device lgtv co.anizium.tv_1.1.5_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 

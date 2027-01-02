@@ -4,43 +4,91 @@ const Thumbnails = (() => {
   const cache = new Map();
   const pending = new Set();
   let wanted = new Map(), timer, worker;
-  let loading = false;
-  // Without a worker, decode one image at a time to spare the TV's memory.
-  function next() {
-    loading = false;
-    pump();
+  // WebKit in webOS 1 and 2 cannot open WebP, the format of most covers. Ask
+  // Anizium's image host for small JPEGs there. Each new size counts towards
+  // its monthly limit, so TVs that can open WebP keep the originals.
+  const webkit = !/Chrome\//.test(navigator.userAgent);
+  const host = 'https://x.anizium.co/';
+  function sources(url, size) {
+    if (!url) return [];
+    return webkit && url.indexOf(host + 'assets/') === 0
+      ? [host + 'cdn-cgi/image/' + size + ',format=baseline-jpeg/' + url.slice(host.length), url] : [url];
   }
-  function draw(canvas, bitmap, done) {
-    if (bitmap) canvas.getContext('2d').drawImage(bitmap, 0, 0);
-    else {
+  // Try each address in turn. done() gets nothing when none of them works.
+  function load(urls, done) {
+    const img = new Image();
+    let timer;
+    function end(result) {
+      img.onload = img.onerror = null;
+      done(result);
+    }
+    function next() {
+      clearTimeout(timer);
+      const url = urls.shift();
+      if (!url) return end();
+      timer = setTimeout(next, 12500);
+      img.src = url;
+    }
+    img.onload = () => {
+      clearTimeout(timer);
+      end(img);
+    };
+    img.onerror = next;
+    next();
+  }
+  function shrink(url, fallback) {
+    const size = 'width=352,height=198,fit=cover';
+    load(sources(url, size).concat(sources(fallback, size)), img => {
+      let picture;
+      if (img) {
+        picture = document.createElement('canvas');
+        picture.width = 352;
+        picture.height = 198;
+        picture.getContext('2d').drawImage(img, 0, 0, 352, 198);
+      }
+      finish(url, picture);
+    });
+  }
+  function draw(canvas, picture) {
+    if (picture) canvas.getContext('2d').drawImage(picture, 0, 0);
+    else if (worker) {
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
         if (document.contains(canvas)) canvas.getContext('2d').drawImage(img, 0, 0, 352, 198);
-        if (done) done();
       };
       img.onerror = () => {
-        if (!document.contains(canvas) || !canvas.fallback || img.src === canvas.fallback) return done && done();
+        if (!document.contains(canvas) || !canvas.fallback || img.src === canvas.fallback) return;
         img.src = canvas.fallback;
       };
       img.src = canvas.source;
     }
     canvas.done = true;
   }
+  function finish(url, picture) {
+    pending.delete(url);
+    if (picture) {
+      if (cache.size >= 48) {
+        const first = cache.keys().next().value;
+        const old = cache.get(first);
+        if (old.close) old.close();
+        cache.delete(first);
+      }
+      cache.set(url, picture);
+    }
+    const nodes = wanted.get(url) || [];
+    for (const node of nodes) if (document.contains(node)) draw(node, picture);
+    wanted.delete(url);
+    pump();
+  }
   function pump() {
     for (const [url, nodes] of wanted) {
-      if (pending.size >= 3) break;
+      // Full-sized pictures load one at a time to spare the TV's memory.
+      if (pending.size >= (worker || webkit ? 3 : 1)) break;
       if (pending.has(url)) continue;
-      if (!worker) {
-        if (loading) break;
-        loading = true;
-        wanted.delete(url);
-        nodes.forEach((n, i) => draw(n, null, i ? null : next));
-        break;
-      } else {
-        pending.add(url);
-        worker.postMessage({url});
-      }
+      pending.add(url);
+      if (worker) worker.postMessage({url});
+      else shrink(url, nodes[0].fallback);
     }
   }
   function sync() {
@@ -64,9 +112,9 @@ const Thumbnails = (() => {
       next.get(url).push(node);
     }
     wanted = next;
-    for (const url of pending) {
+    if (worker) for (const url of pending) {
       if (next.has(url)) continue;
-      if (worker) worker.postMessage({url, cancel:true});
+      worker.postMessage({url, cancel:true});
       pending.delete(url);
     }
     pump();
@@ -89,25 +137,19 @@ const Thumbnails = (() => {
       draw(node, bitmap);
     }
   }
+  // A large picture behind the text, as a background.
+  function background(node, url, width) {
+    const show = image => { node.style.backgroundImage = image ? 'url("' + image + '")' : ''; };
+    const urls = sources(url, 'width=' + width + ',fit=scale-down');
+    node.source = url;
+    if (urls.length < 2) return show(url);
+    show();
+    load(urls, img => { if (node.source === url) show(img && img.src); });
+  }
   // webOS 5 added everything the worker needs.
   if (window.createImageBitmap && window.AbortController) try {
     worker = new Worker('/tv/thumbnail-worker.js');
-    worker.onmessage = ({data}) => {
-      const {url, bitmap} = data;
-      pending.delete(url);
-      if (bitmap) {
-        if (cache.size >= 48) {
-          const first = cache.keys().next().value;
-          cache.get(first).close();
-          cache.delete(first);
-        }
-        cache.set(url, bitmap);
-      }
-      const nodes = wanted.get(url) || [];
-      for (const node of nodes) if (document.contains(node)) draw(node, bitmap);
-      wanted.delete(url);
-      pump();
-    };
+    worker.onmessage = ({data}) => finish(data.url, data.bitmap);
     worker.onerror = () => {
       worker.terminate();
       worker = null;
@@ -115,5 +157,5 @@ const Thumbnails = (() => {
       sync();
     };
   } catch (_) { worker = null; }
-  return {add, schedule, sync};
+  return {add, background, schedule, sync};
 })();

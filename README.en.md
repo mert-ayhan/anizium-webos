@@ -23,12 +23,12 @@ One package is built for every webOS TV release since webOS 1 in 2014.
 | webOS | TV year | How it was tested |
 | --- | --- | --- |
 | 6 | 2021 | On a real TV with real episodes |
-| 2 | 2015 | On a virtual TV running LG's webOS 2.2.3 firmware, with real episodes |
+| 2 | 2015 | On a real TV (webOS 2.2.3) by a user, and on a virtual TV |
 | 3, 4, 5 | 2016–2020 | On a computer with a browser engine and Node.js version of the same generation |
 | 22 and later | 2022+ | On a computer with current Chromium and Node.js |
 | 1 | 2014 | On a computer, local service only |
 
-Video playback has not been confirmed on a real TV other than webOS 6. If you try one, please report the TV model, webOS version and result under [Issues](https://github.com/mert-ayhan/anizium-webos/issues).
+Video playback has not been confirmed on a real TV other than webOS 2 and 6. If you try one, please report the TV model, webOS version and result under [Issues](https://github.com/mert-ayhan/anizium-webos/issues).
 
 ## Install
 
@@ -84,10 +84,10 @@ For any step you can't perform directly, give me the command to run.
    ares-novacom --device lgtv --getkey
    ```
 
-4. Download `co.anizium.tv_1.1.4_all.ipk` from **Assets** on the [latest release](https://github.com/mert-ayhan/anizium-webos/releases/latest). Install and open it from the download folder.
+4. Download `co.anizium.tv_1.1.5_all.ipk` from **Assets** on the [latest release](https://github.com/mert-ayhan/anizium-webos/releases/latest). Install and open it from the download folder.
 
    ```sh
-   ares-install --device lgtv co.anizium.tv_1.1.4_all.ipk
+   ares-install --device lgtv co.anizium.tv_1.1.5_all.ipk
    ares-launch --device lgtv co.anizium.tv
    ```
 
@@ -132,7 +132,7 @@ Run these from the folder containing the new IPK.
 
 ```sh
 ares-launch --device lgtv --close co.anizium.tv
-ares-install --device lgtv co.anizium.tv_1.1.4_all.ipk
+ares-install --device lgtv co.anizium.tv_1.1.5_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 

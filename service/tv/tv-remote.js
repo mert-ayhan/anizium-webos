@@ -26,8 +26,8 @@ const UI = (() => {
     return node;
   }
   // A background crops to fill on every release. object-fit needs webOS 3.
-  function backdrop(node, image) {
-    node.style.backgroundImage = image ? 'url("' + encodeURI(decodeURI(image)).replace(/"/g, '%22') + '")' : '';
+  function backdrop(node, image, width = 1280) {
+    Thumbnails.background(node, image && encodeURI(decodeURI(image)).replace(/"/g, '%22'), width);
   }
   function button(parent, text, icon) {
     const b = el('button', '', parent);
@@ -135,7 +135,7 @@ const UI = (() => {
           const b = button(row.node, item.label, item.icon);
           if (item.active) b.classList.add('active');
           if (item.image) {
-            backdrop(el('i', 'avatar', b), item.image);
+            backdrop(el('i', 'avatar', b), item.image, 300);
           }
           wire(b, r, c);
         });
