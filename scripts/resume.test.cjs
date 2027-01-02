@@ -10,7 +10,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve))
 // Run the TV controller with a synthetic video clock. A seek request and the
 // time eventually reported by webOS are deliberately independent.
 async function setup(position, {reply, head = 200, broken} = {}) {
-  const saves = [], seeks = [], lookups = [], intervals = [], videos = [], toasts = []
+  const saves = [], seeks = [], lookups = [], intervals = [], videos = [], toasts = [], notes = []
   const stored = {tv_server:'1'}
   const node = () => Object.defineProperty(Object.assign(new EventTarget(), {
     style:{}, parentNode:{}, hidden:true, children:[],
@@ -50,14 +50,14 @@ async function setup(position, {reply, head = 200, broken} = {}) {
     document, window:new EventTarget(), $:{ajax},
     localStorage:{getItem:key => key in stored ? stored[key] : null, setItem(key, value) { stored[key] = String(value) }},
     UI:{el:node, toast:text => toasts.push(text), button(parent, label) { const b = Object.assign(node(), {label}); parent.children.push(b); buttons.push(b); return b }},
-    Thumbnails:{sync() {}},
+    Thumbnails:{sync() {}}, Diagnostics:{note:(area, detail) => notes.push(area + ': ' + detail), show() {}, clear() {}},
     setInterval(fn, ms) { intervals.push({fn, ms}); return intervals.length },
     clearInterval(id) { if (id) intervals[id - 1].fn = () => {} }, setTimeout() {}, clearTimeout() {}
   })
   cinema.start({params:{set_time:position}, save:x => saves.push(x), exit() {}})
   await settle()
   return {
-    saves, seeks, lookups, stored, videos, toasts, video:() => videos[videos.length - 1], back:() => cinema.key(461, true),
+    saves, seeks, lookups, stored, videos, toasts, notes, video:() => videos[videos.length - 1], back:() => cinema.key(461, true),
     async poll() { intervals.filter(x => x.ms === 450).forEach(x => x.fn()); await settle(); await settle() },
     async press(label) { buttons.filter(b => b.label === label).pop().onclick(); await settle() },
     key:code => cinema.key(code),
@@ -95,6 +95,7 @@ test('a failed start and Back during resume cannot overwrite the bookmark', asyn
   tv.video().error = {code:2}
   await tv.poll()
   assert.deepEqual(tv.lookups.map(x => [x.server, x.set_time]), [['1', '420'], ['2', '420']])
+  assert.ok(tv.notes.some(x => /^oynatıcı 1: Video oynatılamadı\. mp4 1080p hata=2/.test(x)))
   tv.back()
   assert.deepEqual(tv.saves, [])
 })

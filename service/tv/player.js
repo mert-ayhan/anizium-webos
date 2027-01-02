@@ -104,7 +104,10 @@ const Cinema = (() => {
       data:JSON.stringify({params:{...job.params, server}, avoid})
     }).then(reply => {
       if (pending !== task) return;
-      if (reply.error) return fail(reply.error);
+      if (reply.error) {
+        if (reply.detail) Diagnostics.note('kaynak ' + server, reply.detail);
+        return fail(reply.error);
+      }
       source = reply;
       group = source.groups.find(g => g.group === storage.getItem('art_sound')) || source.groups[0];
       const track = source.subtitles.find(s => s.group === storage.getItem('art_subtitle')) || source.subtitles[0];
@@ -161,13 +164,23 @@ const Cinema = (() => {
   // The native player doesn't say why a link failed. Ask the relay.
   function inspect(v) {
     clearInterval(timer);
-    $.ajax({url:item.url, method:'HEAD', timeout:6000}).then(() => 0, xhr => xhr.status).then(status => {
+    $.ajax({url:item.url, method:'HEAD', timeout:6000}).then(() => ({status:200}), xhr => ({
+      status:xhr.status, reason:item.url[0] === '/' && xhr.getResponseHeader && xhr.getResponseHeader('X-Tv-Error')
+    })).then(({status, reason}) => {
       if (video !== v) return;
+      Diagnostics.note('bağlantı', 'HTTP ' + status + (reason ? ' ' + reason : ''));
       if (status === 401 || status === 403) job.denied = 'Video sunucusu erişimi reddetti (HTTP ' + status + ').';
       recover('Video oynatılamadı.');
     });
   }
+  function describe() {
+    if (!video) return '';
+    const type = /\.(mp4|m3u8)$/.exec(item.url);
+    return ' ' + [type ? type[1] : 'harici', item.quality + 'p', 'hata=' + (video.error ? video.error.code : 0),
+      'hazır=' + video.readyState, 'ağ=' + video.networkState].join(' ');
+  }
   function fail(text) {
+    Diagnostics.note('oynatıcı ' + server, text + describe());
     if (!tried && !played) return launch(server === '1' ? '2' : '1', true);
     persist();
     unload();
@@ -176,6 +189,7 @@ const Cinema = (() => {
     message.hidden = false;
     message.textContent = job.denied || text || 'Video açılamadı.';
     mode = 'error';
+    Diagnostics.show();
     menu([
       ['Tekrar Dene', () => launch(server, false)],
       ['Kaynağı Değiştir', changeSource],
@@ -221,7 +235,10 @@ const Cinema = (() => {
         message.classList.remove('resuming');
       }
       clearTimeout(timeout);
-      if (!played) steadyAt = v.currentTime;
+      if (!played) {
+        steadyAt = v.currentTime;
+        Diagnostics.clear();
+      }
       played = true;
       job.denied = null;
       stallTime = 0;

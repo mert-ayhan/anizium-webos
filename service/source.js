@@ -71,11 +71,11 @@ function lookup(body, agent, done) {
     function (error, status, html) {
       var page;
       try {
-        if (error || status !== 200) throw error || Error();
+        if (error || status !== 200) throw error || Error('HTTP ' + status);
         // A refused request is a short JSON message instead of a page.
         if (html[0] === '{') return done({error: String(JSON.parse(html).msg || FAILED)});
         page = parse(html);
-      } catch (_) { return done({error: FAILED}); }
+      } catch (e) { return done({error: FAILED, detail: 'embed: ' + net.reason(e)}); }
       var source = {id: query.id, site: query.site, plan: query.plan, server: query.server};
       if (query.season != null && query.episode != null) {
         source.season = query.season;
@@ -99,7 +99,7 @@ function lookup(body, agent, done) {
           result = JSON.parse(text);
           if (!result.success) return done({error: String(result.msg || FAILED)});
           result = describe(result, body.avoid);
-        } catch (_) { return done({error: FAILED}); }
+        } catch (e) { return done({error: FAILED, detail: 'source: HTTP ' + status + ' ' + net.reason(e)}); }
         done(result.groups.length ? result : {error: 'Oynatılabilecek bir kaynak bulunamadı.'});
       });
     });

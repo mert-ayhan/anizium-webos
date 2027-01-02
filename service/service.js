@@ -6,6 +6,7 @@ var media = require("./media");
 var source = require("./source");
 var api = require("./api");
 var provider = require("./provider");
+var net = require("./net");
 
 var service = new Service("co.anizium.tv.service");
 var TARGET_ORIGIN = "https://x.anizium.co";
@@ -71,12 +72,13 @@ function createLocalServer(callback) {
 
     if (pathname === "/tv/vendor/client.js") {
       provider(function (error, code) {
-        res.writeHead(error ? 502 : 200, {
+        // A failed script would not tell the page why.
+        res.writeHead(200, {
           "Content-Type": "application/javascript; charset=utf-8",
           "Cache-Control": "no-store",
           "Cross-Origin-Resource-Policy": "same-origin"
         });
-        res.end(error ? "" : code);
+        res.end(error ? "window.clientError = " + JSON.stringify(net.reason(error)) + ";" : code);
       });
       return;
     }

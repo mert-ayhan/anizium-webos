@@ -30,8 +30,12 @@ module.exports = function api(req, res, path) {
       });
       upstream.pipe(res);
     });
-    request.on('error', function () { fail(502); });
-    request.setTimeout(14000, function () { request.abort(); });
+    var timedOut = false;
+    request.on('error', function (error) {
+      net.explain(res, timedOut ? Error('Timeout') : error);
+      fail(502);
+    });
+    request.setTimeout(14000, function () { timedOut = true; request.abort(); });
     request.end(text);
   });
 };

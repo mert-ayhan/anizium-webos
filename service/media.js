@@ -112,7 +112,7 @@ function serve(req, res, path) {
       json: 'application/json; charset=utf-8'}[type] || 'video/mp2t');
     upstream.pipe(res);
   });
-  request.on('error', function () { end(res, 502); });
+  request.on('error', function (error) { net.explain(res, error); end(res, 502); });
   request.setTimeout(60000, function () {
     // A paused native player may stop reading an MP4 until the viewer resumes.
     if (res.connection && res.connection.bufferSize) return;

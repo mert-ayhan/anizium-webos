@@ -45,6 +45,7 @@
     .error-box { display: none; max-width: 960px; }
     .error-box.visible { display: block; }
     .error-detail { font-size: 24px; color: #9e9eb0; margin-bottom: 36px; line-height: 1.5; }
+    .technical { font-size: 18px; color: #75758a; margin-top: 36px; line-height: 1.5; }
     .retry-btn {
       font-size: 28px;
       font-weight: 600;
@@ -67,6 +68,7 @@
     <div id="errorBox" class="error-box">
       <div id="errorDetail" class="error-detail">Uygulama servisi başlatılamadı.</div>
       <button id="retryBtn" class="retry-btn" type="button">Tekrar Dene</button>
+      <div id="technical" class="technical"></div>
     </div>
   </div>
 
@@ -83,6 +85,7 @@
         spinnerEl.style.display = "none";
         statusEl.textContent = "Başlatma Hatası";
         errorDetailEl.textContent = msg;
+        document.getElementById("technical").textContent = "Anizium __VERSION__ | " + navigator.userAgent;
         errorBoxEl.className = "error-box visible";
         try { retryBtn.focus(); } catch (e) {}
       }
@@ -103,7 +106,8 @@
         launched = false;
         showLoading("TV arayüzü hazırlanıyor...");
 
-        if (typeof window.PalmServiceBridge !== "function") {
+        // WebKit on webOS 1 and 2 reports typeof "object" for this constructor.
+        if (!window.PalmServiceBridge) {
           showError("webOS servis köprüsü bulunamadı. Lütfen uygulamayı LG TV üzerinden çalıştırın.");
           return;
         }

@@ -29,6 +29,8 @@ const Catalog = (() => {
 
   function start() {
     if (typeof window.aniziumRequest !== 'function') {
+      Diagnostics.note('istemci', window.clientError || 'yanıt yok');
+      Diagnostics.show();
       return show({kind:'account', title:'Anizium istemcisi yüklenemedi. Bağlantıyı veya güncellemeleri kontrol et.',
         rows:[actions([action('Tekrar Dene', () => location.reload())])]}, 'root');
     }

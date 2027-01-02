@@ -68,7 +68,8 @@ require('core-js/modules/web.url-search-params');
 
   // Keep the local service alive while this page is open.
   try {
-    if (typeof window.PalmServiceBridge === 'function') {
+    // WebKit on webOS 1 and 2 reports typeof "object" for this constructor.
+    if (window.PalmServiceBridge) {
       var bridge = new window.PalmServiceBridge();
       bridge.onservicecallback = function () {};
       bridge.call('luna://co.anizium.tv.service/start', JSON.stringify({subscribe: true}));

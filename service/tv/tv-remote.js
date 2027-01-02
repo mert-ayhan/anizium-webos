@@ -50,18 +50,28 @@ const UI = (() => {
     const task = pending = {};
     busy.textContent = label;
     busy.hidden = false;
-    try {
-      const value = await work();
-      if (pending !== task) return;
-      cancel();
-      done(value);
-    } catch (e) {
-      if (pending !== task) return;
-      cancel();
-      const message = e.userMessage || 'Bağlantı kurulamadı. Tekrar deneyin.';
+    function fail(e, text) {
+      if (!e.userMessage) Diagnostics.note('ekran', e);
+      Diagnostics.show();
+      const message = e.userMessage || text;
       if (page) toast(message);
       else show({title: message, rows: [actions([action('Tekrar Dene', () => load(work, done, label))])], r: 0});
     }
+    let value;
+    try {
+      value = await work();
+    } catch (e) {
+      if (pending !== task) return;
+      cancel();
+      return fail(e, 'Bağlantı kurulamadı. Tekrar deneyin.');
+    }
+    if (pending !== task) return;
+    cancel();
+    // The work is over here, so an error while drawing is never a cancelled task.
+    try {
+      done(value);
+      Diagnostics.clear();
+    } catch (e) { fail(e, 'Ekran açılamadı. Tekrar deneyin.'); }
   }
   function action(label, run, icon) { return {label, run, icon}; }
   function actions(items, type = 'actions', c = 0) { return {type, items, c}; }
@@ -266,6 +276,7 @@ const UI = (() => {
     e.preventDefault();
     if (page && !editing && !pending && !Cinema.active()) move(page.r + Math.sign(e.deltaY));
   }, {passive: false});
+  Diagnostics.watch($);
   return {el, button, backdrop, show, draw, toast, move, action, actions, field, rail, load, back,
     current: () => page, key};
 })();

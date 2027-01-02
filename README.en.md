@@ -83,10 +83,10 @@ For any step you can't perform directly, give me the command to run.
    ares-novacom --device lgtv --getkey
    ```
 
-4. Download `co.anizium.tv_1.1.0_all.ipk` from **Assets** on the [latest release](https://github.com/mert-ayhan/anizium-webos/releases/latest). Install and open it from the download folder.
+4. Download `co.anizium.tv_1.1.1_all.ipk` from **Assets** on the [latest release](https://github.com/mert-ayhan/anizium-webos/releases/latest). Install and open it from the download folder.
 
    ```sh
-   ares-install --device lgtv co.anizium.tv_1.1.0_all.ipk
+   ares-install --device lgtv co.anizium.tv_1.1.1_all.ipk
    ares-launch --device lgtv co.anizium.tv
    ```
 
@@ -131,7 +131,7 @@ Run these from the folder containing the new IPK.
 
 ```sh
 ares-launch --device lgtv --close co.anizium.tv
-ares-install --device lgtv co.anizium.tv_1.1.0_all.ipk
+ares-install --device lgtv co.anizium.tv_1.1.1_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 
@@ -171,7 +171,7 @@ Developer Mode stays on for a limited time. If the TV restarts after the time ru
 | The computer can't reach the TV | Check that the TV is on and on the same network. If its IP address changed, choose **modify** in the `ares-setup-device` wizard. Turn on **Key Server** and pair again if needed. |
 | The app disappeared from the TV | Your [Developer Mode time](#developer-mode-time-limit) may have run out. Enable it again and reinstall the app. |
 
-If the problem continues, open an [issue](https://github.com/mert-ayhan/anizium-webos/issues) with the TV model, webOS version, app version and the error on the screen. Leave out account details, IP addresses, pairing codes, network traces and signed media links.
+If the problem continues, open an [issue](https://github.com/mert-ayhan/anizium-webos/issues) with the TV model, webOS version, app version and the error on the screen. If a **Teknik ayrıntı** (technical details) box appears, add a photo of it. The box never shows your session or video links. Leave out account details, IP addresses, pairing codes, network traces and signed media links.
 
 ## Privacy
 

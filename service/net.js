@@ -46,6 +46,18 @@ function get(link, headers, limit, done) {
   request.end();
 }
 
+// A short cause for the TV screen. Parser messages can quote the reply.
+function reason(error) {
+  error = error || {};
+  var text = error.code || (error.name === 'SyntaxError' ? error.name : error.message) || 'Error';
+  return String(text).replace(/[^ -~]/g, ' ').slice(0, 120);
+}
+function explain(res, error) {
+  if (!res.headersSent) res.setHeader('X-Tv-Error', reason(error));
+}
+
+exports.reason = reason;
+exports.explain = explain;
 exports.target = target;
 exports.readText = readText;
 exports.get = get;

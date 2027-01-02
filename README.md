@@ -83,10 +83,10 @@ yapamıyorsan çalıştırmam gereken komutu göster.
    ares-novacom --device lgtv --getkey
    ```
 
-4. [Son sürümün](https://github.com/mert-ayhan/anizium-webos/releases/latest) **Assets** bölümünden `co.anizium.tv_1.1.0_all.ipk` dosyasını indir. İndirdiğin klasörde kur ve aç.
+4. [Son sürümün](https://github.com/mert-ayhan/anizium-webos/releases/latest) **Assets** bölümünden `co.anizium.tv_1.1.1_all.ipk` dosyasını indir. İndirdiğin klasörde kur ve aç.
 
    ```sh
-   ares-install --device lgtv co.anizium.tv_1.1.0_all.ipk
+   ares-install --device lgtv co.anizium.tv_1.1.1_all.ipk
    ares-launch --device lgtv co.anizium.tv
    ```
 
@@ -129,7 +129,7 @@ Yeni IPK'yı indirdiğin klasörde çalıştır.
 
 ```sh
 ares-launch --device lgtv --close co.anizium.tv
-ares-install --device lgtv co.anizium.tv_1.1.0_all.ipk
+ares-install --device lgtv co.anizium.tv_1.1.1_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 
@@ -169,7 +169,7 @@ Developer Mode sınırlı bir süre açık kalır. Süre bittikten sonra TV yeni
 | Bilgisayar TV'ye bağlanamıyor | TV'nin açık ve aynı ağda olduğunu kontrol et. IP adresi değiştiyse `ares-setup-device` sihirbazında **modify** ile düzelt. Gerekirse **Key Server**'ı açıp yeniden eşleştir. |
 | Uygulama TV'den kayboldu | [Developer Mode süresi](#developer-mode-süresi) bitmiş olabilir. Modu yeniden etkinleştirip uygulamayı kur. |
 
-Sorun sürerse [Issues](https://github.com/mert-ayhan/anizium-webos/issues) sayfasına TV modelini, webOS sürümünü, uygulama sürümünü ve ekrandaki hatayı yaz. Hesap bilgisi, IP adresi, eşleştirme kodu, ağ kaydı veya imzalı video bağlantısı paylaşma.
+Sorun sürerse [Issues](https://github.com/mert-ayhan/anizium-webos/issues) sayfasına TV modelini, webOS sürümünü, uygulama sürümünü ve ekrandaki hatayı yaz. Ekranda çıkarsa **Teknik ayrıntı** kutusunun fotoğrafını ekle, kutuda oturum bilgisi veya video bağlantısı gösterilmez. Hesap bilgisi, IP adresi, eşleştirme kodu, ağ kaydı veya imzalı video bağlantısı paylaşma.
 
 ## Gizlilik
 
