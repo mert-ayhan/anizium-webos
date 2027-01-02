@@ -94,7 +94,9 @@ function serve(req, res, path) {
     if (!/^bytes=(?:\d+-\d*|-\d+)$/.test(req.headers.range)) return end(res, 416);
     headers.Range = req.headers.range;
   }
-  var request = https.request(net.target(link, headers, req.method), function (upstream) {
+  var target = net.target(link, headers, req.method);
+  var request = https.request(target, function (upstream) {
+    clearTimeout(check);
     upstream.on('error', function () { end(res, 502); });
     upstream.on('aborted', function () { end(res, 502); });
     var status = upstream.statusCode;
@@ -112,7 +114,18 @@ function serve(req, res, path) {
       json: 'application/json; charset=utf-8'}[type] || 'video/mp2t');
     upstream.pipe(res);
   });
-  request.on('error', function (error) { net.explain(res, error); end(res, 502); });
+  // The player sends HEAD after a failure and waits six seconds for the cause.
+  var progress = req.method === 'HEAD' && net.follow(request, target.hostname);
+  var check = progress && setTimeout(function () {
+    net.explain(res, progress());
+    end(res, 504);
+    request.abort();
+  }, 5000);
+  request.on('error', function (error) {
+    clearTimeout(check);
+    net.explain(res, progress ? progress(error) : error);
+    end(res, 502);
+  });
   request.setTimeout(60000, function () {
     // A paused native player may stop reading an MP4 until the viewer resumes.
     if (res.connection && res.connection.bufferSize) return;

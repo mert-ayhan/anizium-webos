@@ -23,7 +23,8 @@ Tek paket, 2014'teki webOS 1'den başlayarak bütün webOS TV sürümleri için 
 | webOS | TV yılı | Nasıl denendi |
 | --- | --- | --- |
 | 6 | 2021 | Gerçek TV'de, gerçek bölümlerle |
-| 2, 3, 4, 5 | 2015–2020 | Bilgisayarda, aynı kuşak tarayıcı motoru ve Node.js sürümüyle |
+| 2 | 2015 | LG'nin webOS 2.2.3 yazılımıyla çalışan sanal TV'de, test videolarıyla |
+| 3, 4, 5 | 2016–2020 | Bilgisayarda, aynı kuşak tarayıcı motoru ve Node.js sürümüyle |
 | 22 ve sonrası | 2022+ | Bilgisayarda, güncel Chromium ve Node.js ile |
 | 1 | 2014 | Bilgisayarda, yalnızca yerel servis |
 
@@ -83,10 +84,10 @@ yapamıyorsan çalıştırmam gereken komutu göster.
    ares-novacom --device lgtv --getkey
    ```
 
-4. [Son sürümün](https://github.com/mert-ayhan/anizium-webos/releases/latest) **Assets** bölümünden `co.anizium.tv_1.1.1_all.ipk` dosyasını indir. İndirdiğin klasörde kur ve aç.
+4. [Son sürümün](https://github.com/mert-ayhan/anizium-webos/releases/latest) **Assets** bölümünden `co.anizium.tv_1.1.2_all.ipk` dosyasını indir. İndirdiğin klasörde kur ve aç.
 
    ```sh
-   ares-install --device lgtv co.anizium.tv_1.1.1_all.ipk
+   ares-install --device lgtv co.anizium.tv_1.1.2_all.ipk
    ares-launch --device lgtv co.anizium.tv
    ```
 
@@ -129,7 +130,7 @@ Yeni IPK'yı indirdiğin klasörde çalıştır.
 
 ```sh
 ares-launch --device lgtv --close co.anizium.tv
-ares-install --device lgtv co.anizium.tv_1.1.1_all.ipk
+ares-install --device lgtv co.anizium.tv_1.1.2_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 
@@ -165,6 +166,7 @@ Developer Mode sınırlı bir süre açık kalır. Süre bittikten sonra TV yeni
 | --- | --- |
 | **Anizium istemcisi yüklenemedi** | İnternet bağlantını kontrol edip **Tekrar Dene**'yi seç. Sürerse [uygulamayı güncelle](#güncelleme). Anizium kendi betiklerini değiştirdiğinde yeni sürüm gerekebilir. |
 | Video açılmıyor veya takılıyor | Hata ekranında **Kaynağı Değiştir**'i, oynatma sırasında menüdeki **Kaynak** düğmesini seç. Eski modeller 4K veya yüksek bit hızlı videoyu açamayabilir, **Kalite** menüsünden daha düşük bir seçenek dene. |
+| **Teknik ayrıntı** kutusunda **DNS yok**, **TCP yok** veya **TLS yok** yazıyor | TV video sunucusuna bağlanamıyor. TV'yi telefonunun mobil internetine bağlayıp dene. Video açılırsa sorun ev ağında veya internet sağlayıcısındadır, modemi yeniden başlat ve DNS ayarını kontrol et. |
 | **Yerel TV servisi zaman aşımına uğradı** | OK ile tekrar dene. Sürerse TV'yi yeniden başlat. Önce Developer Mode süresinin bitmediğini kontrol et. |
 | Bilgisayar TV'ye bağlanamıyor | TV'nin açık ve aynı ağda olduğunu kontrol et. IP adresi değiştiyse `ares-setup-device` sihirbazında **modify** ile düzelt. Gerekirse **Key Server**'ı açıp yeniden eşleştir. |
 | Uygulama TV'den kayboldu | [Developer Mode süresi](#developer-mode-süresi) bitmiş olabilir. Modu yeniden etkinleştirip uygulamayı kur. |

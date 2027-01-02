@@ -7,7 +7,7 @@ const Cinema = (() => {
   let video, job, pending, timer, timeout, hideTimer, seekTimer, target;
   let source, group, item, subtitle, cues, captions, shown;
   let hud, message, clock, fill, length, controls, hint, skip, options;
-  let mode, index, server, tried, played, saved, lastDraw, stallTime, resumeAt, steadyAt, recoveries;
+  let mode, index, server, tried, played, saved, lastDraw, stallTime, resumeAt, steadyAt, recoveries, checking;
   const active = () => !box.hidden;
   function format(seconds) {
     const n = Math.floor(seconds || 0);
@@ -145,7 +145,9 @@ const Cinema = (() => {
   function limit() {
     clearTimeout(timeout);
     timeout = setTimeout(() => {
-      fail(resumeAt ? 'Kayıtlı konuma gidilemedi.' : 'Video zamanında yüklenemedi.');
+      const text = resumeAt ? 'Kayıtlı konuma gidilemedi.' : 'Video zamanında yüklenemedi.';
+      if (video) inspect(video, () => fail(text));
+      else fail(text);
     }, 25000);
   }
   function showResume() {
@@ -162,15 +164,20 @@ const Cinema = (() => {
     launch(server, false, item.url);
   }
   // The native player doesn't say why a link failed. Ask the relay.
-  function inspect(v) {
-    clearInterval(timer);
+  function inspect(v, done) {
+    if (checking === v) return;
+    checking = v;
+    const started = played;
     $.ajax({url:item.url, method:'HEAD', timeout:6000}).then(() => ({status:200}), xhr => ({
       status:xhr.status, reason:item.url[0] === '/' && xhr.getResponseHeader && xhr.getResponseHeader('X-Tv-Error')
     })).then(({status, reason}) => {
       if (video !== v) return;
+      checking = null;
+      // A slow video can start while its link is being checked.
+      if (!v.error && played && !started) return;
       Diagnostics.note('bağlantı', 'HTTP ' + status + (reason ? ' ' + reason : ''));
       if (status === 401 || status === 403) job.denied = 'Video sunucusu erişimi reddetti (HTTP ' + status + ').';
-      recover('Video oynatılamadı.');
+      done();
     });
   }
   function describe() {
@@ -252,7 +259,8 @@ const Cinema = (() => {
       if (v.paused && !v.ended) persist();
       if (!mode && !v.ended && !resumeAt) reveal();
     });
-    listen('waiting', () => { stallTime = Date.now(); });
+    // webOS 2 also reports this when loading begins, where limit() applies.
+    listen('waiting', () => { if (played) stallTime = Date.now(); });
     listen('ended', () => {
       persist();
       if (job.next) job.next();
@@ -262,7 +270,7 @@ const Cinema = (() => {
     else v.addEventListener('canplay', ready, {once:true});
     timer = setInterval(() => {
       if (v !== video) return;
-      if (v.error) return inspect(v);
+      if (v.error) return inspect(v, () => recover('Video oynatılamadı.'));
       if (stallTime && !v.paused && Date.now() - stallTime > 16000) return recover('Video akışı durdu.');
       if (recoveries && played && v.currentTime - steadyAt > 30) recoveries = 0;
       if (!resumeAt && stallTime && !v.paused && Date.now() - stallTime > 1200) {

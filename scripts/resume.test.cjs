@@ -9,18 +9,18 @@ const settle = () => new Promise(resolve => setImmediate(resolve))
 
 // Run the TV controller with a synthetic video clock. A seek request and the
 // time eventually reported by webOS are deliberately independent.
-async function setup(position, {reply, head = 200, broken} = {}) {
-  const saves = [], seeks = [], lookups = [], intervals = [], videos = [], toasts = [], notes = []
+async function setup(position, {reply, head = 200, broken, readyState = 4} = {}) {
+  const saves = [], seeks = [], lookups = [], intervals = [], timeouts = [], videos = [], toasts = [], notes = []
   const stored = {tv_server:'1'}
   const node = () => Object.defineProperty(Object.assign(new EventTarget(), {
     style:{}, parentNode:{}, hidden:true, children:[],
     classList:{add() {}, remove() {}, toggle() {}}, remove() {}, insertBefore() {}
   }), 'textContent', {get() { return this.text || '' }, set(text) { this.text = text; this.children = [] }})
   const elements = {cinema:node(), screen:node()}
-  let seconds = 0
+  let seconds = 0, now = 1000
   const createVideo = () => {
     const video = Object.assign(node(), {
-      readyState:4, duration:1440, muted:false, paused:true, load() {}, removeAttribute() {},
+      readyState, duration:1440, muted:false, paused:true, load() {}, removeAttribute() {},
       play() { if (this.error) return Promise.reject(Error('unsupported')); this.paused = false }, pause() { this.paused = true; this.dispatchEvent(new Event('pause')) }
     })
     Object.defineProperty(video, 'currentTime', {get: () => seconds, set: time => { seeks.push(time) }})
@@ -52,7 +52,9 @@ async function setup(position, {reply, head = 200, broken} = {}) {
     UI:{el:node, toast:text => toasts.push(text), button(parent, label) { const b = Object.assign(node(), {label}); parent.children.push(b); buttons.push(b); return b }},
     Thumbnails:{sync() {}}, Diagnostics:{note:(area, detail) => notes.push(area + ': ' + detail), show() {}, clear() {}},
     setInterval(fn, ms) { intervals.push({fn, ms}); return intervals.length },
-    clearInterval(id) { if (id) intervals[id - 1].fn = () => {} }, setTimeout() {}, clearTimeout() {}
+    clearInterval(id) { if (id) intervals[id - 1].fn = () => {} }, Date:{now:() => now},
+    setTimeout(fn, ms) { timeouts.push({fn, at:now + ms}); return timeouts.length },
+    clearTimeout(id) { if (id) timeouts[id - 1].at = Infinity }
   })
   cinema.start({params:{set_time:position}, save:x => saves.push(x), exit() {}})
   await settle()
@@ -61,6 +63,11 @@ async function setup(position, {reply, head = 200, broken} = {}) {
     async poll() { intervals.filter(x => x.ms === 450).forEach(x => x.fn()); await settle(); await settle() },
     async press(label) { buttons.filter(b => b.label === label).pop().onclick(); await settle() },
     key:code => cinema.key(code),
+    async wait(ms) {
+      now += ms
+      timeouts.filter(x => x.at <= now).forEach(x => { x.at = Infinity; x.fn() })
+      await this.poll()
+    },
     tick(time, event = 'timeupdate') {
       seconds = time
       this.video().dispatchEvent(new Event(event))
@@ -163,4 +170,34 @@ test('a broken link after a quality change is replaced without asking the viewer
   assert.deepEqual(tv.toasts, [])
   assert.deepEqual(tv.lookups.map(x => [x.server, x.set_time, x.avoid]),
     [['1', undefined, undefined], ['1', '300.5', '/tv/media/ja720.mp4']])
+})
+
+test('a slow start on webOS 2 gets the full time limit, then names the connection', async () => {
+  const tv = await setup(undefined, {head:504, readyState:0})
+  // Its WebKit reports waiting as soon as loading begins.
+  tv.video().dispatchEvent(new Event('waiting'))
+  await tv.wait(20000)
+  assert.equal(tv.videos.length, 1)
+  await tv.wait(6000)
+  assert.deepEqual(tv.lookups.map(x => x.server), ['1', '2'])
+  assert.match(tv.notes[0], /^bağlantı: HTTP 504/)
+  assert.match(tv.notes[1], /^oynatıcı 1: Video zamanında yüklenemedi\./)
+})
+
+test('a video that starts while its link is being checked keeps playing', async () => {
+  const tv = await setup(undefined, {readyState:0})
+  const checked = tv.wait(26000)
+  tv.tick(0, 'playing')
+  await checked
+  assert.equal(tv.videos.length, 1)
+  assert.deepEqual(tv.notes, [])
+})
+
+test('a stall after playback has begun still refreshes the stream', async () => {
+  const tv = await setup()
+  tv.tick(0, 'playing')
+  tv.tick(200)
+  tv.video().dispatchEvent(new Event('waiting'))
+  await tv.wait(17000)
+  assert.deepEqual(tv.lookups.map(x => [x.server, x.set_time]), [['1', undefined], ['1', '200']])
 })

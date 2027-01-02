@@ -3,6 +3,8 @@ const assert = require('node:assert/strict')
 const http = require('node:http')
 const https = require('node:https')
 const {PassThrough, Readable} = require('node:stream')
+const dns = require('node:dns')
+const EventEmitter = require('node:events')
 const media = require('../service/media')
 
 // Use a local server and simulated CDN responses. Never load a real episode.
@@ -105,4 +107,36 @@ test('a refresh keeps only the source being replaced available', async t => {
   assert.equal((await send(second)).status, 200)
   await send(third, 'DELETE')
   assert.equal((await send(second)).status, 404)
+})
+
+// Play back how far a connection gets before the server goes silent.
+async function silent(t, {address, tcp, tls, error}) {
+  const {send, register} = await setup(t, () => [200, ''])
+  t.mock.timers.enable({apis:['setTimeout', 'Date']})
+  t.mock.method(dns, 'lookup', (host, done) => { if (address) done(null, address, 4) })
+  t.mock.method(https, 'request', options => {
+    assert.equal(options.agent, false)
+    const req = Object.assign(new EventEmitter(), {abort() {}, setTimeout() {}, end() {
+      const socket = Object.assign(new EventEmitter(), {remoteAddress:address})
+      req.emit('socket', socket)
+      if (tcp) socket.emit('connect')
+      if (tls) socket.emit('secureConnect')
+      if (error) req.emit('error', Object.assign(Error(error), {code:error}))
+      else setImmediate(() => t.mock.timers.tick(5000))
+    }})
+    return req
+  })
+  const res = await send(register(['https://p.aniziumserver.site/gizli.mp4?token=gizli'])[0], 'HEAD')
+  return [res.status, res.headers['x-tv-error']]
+}
+
+test('a link check names the step that a silent connection reached', async t => {
+  const host = 'p.aniziumserver.site'
+  for (const [reached, status, reason] of [
+    [{}, 504, host + ' DNS yok'],
+    [{address:'192.0.2.1'}, 504, host + ' DNS 192.0.2.1 TCP yok'],
+    [{address:'192.0.2.1', tcp:true}, 504, host + ' DNS 192.0.2.1 TCP 0ms TLS yok'],
+    [{address:'192.0.2.1', tcp:true, tls:true}, 504, host + ' DNS 192.0.2.1 TCP 0ms TLS 0ms cevap yok'],
+    [{address:'192.0.2.1', tcp:true, error:'ECONNRESET'}, 502, host + ' DNS 192.0.2.1 TCP 0ms TLS yok ECONNRESET']
+  ]) await t.test(reason, async t => assert.deepEqual(await silent(t, reached), [status, reason]))
 })
