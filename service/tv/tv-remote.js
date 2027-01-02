@@ -152,8 +152,11 @@ const UI = (() => {
     node.onmousemove = () => { if (!editing && !pending) move(r, c, true); };
     node.onclick = e => {
       if (pending) return;
+      if (e.currentTarget.tagName === 'INPUT') return move(r, c, true);
+      // A press on a button leaves the field focused, so leave it here.
+      stopEdit();
       move(r, c, true);
-      if (e.currentTarget.tagName !== 'INPUT') activate();
+      activate();
     };
     node.onmousedown = e => { if (node.tagName !== 'INPUT') e.preventDefault(); };
   }

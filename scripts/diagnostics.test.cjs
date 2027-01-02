@@ -7,7 +7,7 @@ const source = fs.readFileSync(path.join(__dirname, '../service/tv/diagnostics.j
 
 function setup({fetch, started} = {}) {
   const boxes = []
-  let failed
+  let failed, expire
   const window = {fetch}
   const document = {
     body:{appendChild:node => boxes.push(node)}, createElement:() => ({style:{}}),
@@ -16,9 +16,9 @@ function setup({fetch, started} = {}) {
   const $ = () => ({ajaxError:fn => { failed = fn }})
   $.Deferred = {}
   vm.runInNewContext(source, {window, document, navigator:{userAgent:'Web0S'},
-    location:{origin:'http://127.0.0.1:18420'}, setTimeout() {}, clearTimeout() {}})
+    location:{origin:'http://127.0.0.1:18420'}, setTimeout(fn, ms) { expire = {fn, ms} }, clearTimeout() {}})
   window.Diagnostics.watch($)
-  return {window, d:window.Diagnostics, $, text:() => boxes[0] && boxes[0].style.display === 'block' ? boxes[0].textContent : '',
+  return {window, d:window.Diagnostics, $, expire:() => expire, text:() => boxes[0] && boxes[0].style.display === 'block' ? boxes[0].textContent : '',
     request(url, xhr, thrown) { failed({}, {getResponseHeader:() => null, ...xhr}, {url, type:'GET'}, thrown) }}
 }
 
@@ -53,4 +53,13 @@ test('unexpected code errors stay visible on old TVs, and on new ones only if no
     tv.d.clear()
     assert.equal(!!tv.text(), visible)
   }
+})
+
+test('the box closes by itself after ten seconds', () => {
+  const tv = setup()
+  tv.window.onerror('x is not a function', 'file', 1)
+  assert.match(tv.text(), /x is not a function/)
+  assert.equal(tv.expire().ms, 10000)
+  tv.expire().fn()
+  assert.equal(tv.text(), '')
 })

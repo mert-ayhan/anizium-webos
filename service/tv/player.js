@@ -169,7 +169,8 @@ const Cinema = (() => {
     checking = v;
     const started = played;
     $.ajax({url:item.url, method:'HEAD', timeout:6000}).then(() => ({status:200}), xhr => ({
-      status:xhr.status, reason:item.url[0] === '/' && xhr.getResponseHeader && xhr.getResponseHeader('X-Tv-Error')
+      status:xhr.status, reason:item.url[0] !== '/' ? 'röle dışı ' + item.url.split('/')[2]
+        : xhr.getResponseHeader && xhr.getResponseHeader('X-Tv-Error')
     })).then(({status, reason}) => {
       if (video !== v) return;
       checking = null;

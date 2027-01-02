@@ -23,7 +23,7 @@ Tek paket, 2014'teki webOS 1'den başlayarak bütün webOS TV sürümleri için 
 | webOS | TV yılı | Nasıl denendi |
 | --- | --- | --- |
 | 6 | 2021 | Gerçek TV'de, gerçek bölümlerle |
-| 2 | 2015 | LG'nin webOS 2.2.3 yazılımıyla çalışan sanal TV'de, test videolarıyla |
+| 2 | 2015 | LG'nin webOS 2.2.3 yazılımıyla çalışan sanal TV'de, gerçek bölümlerle |
 | 3, 4, 5 | 2016–2020 | Bilgisayarda, aynı kuşak tarayıcı motoru ve Node.js sürümüyle |
 | 22 ve sonrası | 2022+ | Bilgisayarda, güncel Chromium ve Node.js ile |
 | 1 | 2014 | Bilgisayarda, yalnızca yerel servis |
@@ -84,10 +84,10 @@ yapamıyorsan çalıştırmam gereken komutu göster.
    ares-novacom --device lgtv --getkey
    ```
 
-4. [Son sürümün](https://github.com/mert-ayhan/anizium-webos/releases/latest) **Assets** bölümünden `co.anizium.tv_1.1.2_all.ipk` dosyasını indir. İndirdiğin klasörde kur ve aç.
+4. [Son sürümün](https://github.com/mert-ayhan/anizium-webos/releases/latest) **Assets** bölümünden `co.anizium.tv_1.1.3_all.ipk` dosyasını indir. İndirdiğin klasörde kur ve aç.
 
    ```sh
-   ares-install --device lgtv co.anizium.tv_1.1.2_all.ipk
+   ares-install --device lgtv co.anizium.tv_1.1.3_all.ipk
    ares-launch --device lgtv co.anizium.tv
    ```
 
@@ -130,7 +130,7 @@ Yeni IPK'yı indirdiğin klasörde çalıştır.
 
 ```sh
 ares-launch --device lgtv --close co.anizium.tv
-ares-install --device lgtv co.anizium.tv_1.1.2_all.ipk
+ares-install --device lgtv co.anizium.tv_1.1.3_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 
@@ -171,7 +171,7 @@ Developer Mode sınırlı bir süre açık kalır. Süre bittikten sonra TV yeni
 | Bilgisayar TV'ye bağlanamıyor | TV'nin açık ve aynı ağda olduğunu kontrol et. IP adresi değiştiyse `ares-setup-device` sihirbazında **modify** ile düzelt. Gerekirse **Key Server**'ı açıp yeniden eşleştir. |
 | Uygulama TV'den kayboldu | [Developer Mode süresi](#developer-mode-süresi) bitmiş olabilir. Modu yeniden etkinleştirip uygulamayı kur. |
 
-Sorun sürerse [Issues](https://github.com/mert-ayhan/anizium-webos/issues) sayfasına TV modelini, webOS sürümünü, uygulama sürümünü ve ekrandaki hatayı yaz. Ekranda çıkarsa **Teknik ayrıntı** kutusunun fotoğrafını ekle, kutuda oturum bilgisi veya video bağlantısı gösterilmez. Hesap bilgisi, IP adresi, eşleştirme kodu, ağ kaydı veya imzalı video bağlantısı paylaşma.
+Sorun sürerse [Issues](https://github.com/mert-ayhan/anizium-webos/issues) sayfasına TV modelini, webOS sürümünü, uygulama sürümünü ve ekrandaki hatayı yaz. Ekranda çıkarsa **Teknik ayrıntı** kutusunun fotoğrafını ekle. Kutu 10 saniye görünür, içinde oturum bilgisi veya video bağlantısı gösterilmez. Hesap bilgisi, IP adresi, eşleştirme kodu, ağ kaydı veya imzalı video bağlantısı paylaşma.
 
 ## Gizlilik
 

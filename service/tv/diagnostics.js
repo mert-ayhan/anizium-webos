@@ -43,7 +43,7 @@ window.Diagnostics = (function () {
     box.style.bottom = playing ? 'auto' : '14%';
     box.style.display = 'block';
     clearTimeout(timer);
-    timer = setTimeout(hide, 60000);
+    timer = setTimeout(hide, 10000);
   }
   function hide() {
     lines = [];
@@ -59,7 +59,7 @@ window.Diagnostics = (function () {
     note(area, detail);
     var screen = document.getElementById('screen');
     if (!oldBrowser && screen && screen.firstChild) return;
-    holdUntil = new Date().getTime() + 60000;
+    holdUntil = new Date().getTime() + 10000;
     show();
   }
   window.onerror = function (message, file, line, column, error) {

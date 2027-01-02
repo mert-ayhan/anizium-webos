@@ -12,7 +12,7 @@ function client(source) {
   // Pin just the HTTP client and its helpers. Changes to unrelated web
   // templates or the desktop router do not require a new TV build.
   var functions = [
-    ['e',230], ['a',220], ['i',349], ['r',397], ['f',1767], ['g',290], ['v',121],
+    ['n',230], ['a',220], ['i',349], ['r',397], ['f',1767], ['g',290], ['v',121],
     ['h',193], ['St',32], ['Tt',414], ['At',285], ['Ct',137], ['Mt',47], ['Pt',2130]
   ];
   var offset = 0;
@@ -24,7 +24,7 @@ function client(source) {
   }).join('\n');
   // Node 0.10 hashes strings as Latin-1 unless told otherwise.
   if (crypto.createHash('sha256').update(code, 'utf8').digest('hex') !==
-      'f4194fae97d216983a14848addcf94aaef6bbbfe5aae6a3f945eaa5f2cae3f57') {
+      '75ed8ac35d98948690de9e89cda996176dfbb5081ec70866dbac435f17c056d0') {
     throw Error('Provider script changed. Review compatibility before updating the pin.');
   }
   return '(function(){var config;\n' + code + '\nwindow.aniziumRequest = Mt;})();';

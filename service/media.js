@@ -34,7 +34,7 @@ function register(links, keep) {
     });
   }
   var paths = links.map(function (link, i) {
-    var video = /^https:\/\/p\.aniziumserver\.(?:site|sbs)\/[^\s#\\?]*\.(mp4|m3u8)(?:\?[^\s#\\]*)?$/i.exec(link);
+    var video = /^https:\/\/[a-z0-9-]+\.aniziumserver\.[a-z]+\/[^\s#\\?]*\.(mp4|m3u8)(?:\?[^\s#\\]*)?$/i.exec(link);
     var subtitle = /^https:\/\/x\.anizium\.co\/[^\s#\\]*$/i.test(link);
     if (!video && !subtitle) return null;
     var path = prefix + i + '.' + (video ? video[1].toLowerCase() : 'json');
@@ -50,10 +50,12 @@ function register(links, keep) {
 function playlist(upstream, res, files, path, link) {
   net.readText(upstream, 1024 * 1024, function (text) {
     try {
-      if (!/^#EXTM3U\s/.test(text) || /URI=|#EXT-X-STREAM-INF/.test(text)) throw Error();
+      if (!/^#EXTM3U\s/.test(text) || /URI=|#EXT-X-(?:STREAM-INF|BYTERANGE)/.test(text)) throw Error();
       var host = net.target(link).hostname;
       var segments = [];
       var body = text.split(/\r?\n/).map(function (line) {
+        // webOS 2 plays version 3 lists at most. What needs more is refused above.
+        if (/^#EXT-X-VERSION:/.test(line)) return '#EXT-X-VERSION:3';
         if (!line || line[0] === '#') return line;
         var part = net.resolve(link, line);
         if (net.target(part).hostname !== host || segments.length >= 10000) throw Error();

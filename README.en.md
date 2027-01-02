@@ -23,7 +23,7 @@ One package is built for every webOS TV release since webOS 1 in 2014.
 | webOS | TV year | How it was tested |
 | --- | --- | --- |
 | 6 | 2021 | On a real TV with real episodes |
-| 2 | 2015 | On a virtual TV running LG's webOS 2.2.3 firmware, with test videos |
+| 2 | 2015 | On a virtual TV running LG's webOS 2.2.3 firmware, with real episodes |
 | 3, 4, 5 | 2016–2020 | On a computer with a browser engine and Node.js version of the same generation |
 | 22 and later | 2022+ | On a computer with current Chromium and Node.js |
 | 1 | 2014 | On a computer, local service only |
@@ -84,10 +84,10 @@ For any step you can't perform directly, give me the command to run.
    ares-novacom --device lgtv --getkey
    ```
 
-4. Download `co.anizium.tv_1.1.2_all.ipk` from **Assets** on the [latest release](https://github.com/mert-ayhan/anizium-webos/releases/latest). Install and open it from the download folder.
+4. Download `co.anizium.tv_1.1.3_all.ipk` from **Assets** on the [latest release](https://github.com/mert-ayhan/anizium-webos/releases/latest). Install and open it from the download folder.
 
    ```sh
-   ares-install --device lgtv co.anizium.tv_1.1.2_all.ipk
+   ares-install --device lgtv co.anizium.tv_1.1.3_all.ipk
    ares-launch --device lgtv co.anizium.tv
    ```
 
@@ -132,7 +132,7 @@ Run these from the folder containing the new IPK.
 
 ```sh
 ares-launch --device lgtv --close co.anizium.tv
-ares-install --device lgtv co.anizium.tv_1.1.2_all.ipk
+ares-install --device lgtv co.anizium.tv_1.1.3_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 
@@ -173,7 +173,7 @@ Developer Mode stays on for a limited time. If the TV restarts after the time ru
 | The computer can't reach the TV | Check that the TV is on and on the same network. If its IP address changed, choose **modify** in the `ares-setup-device` wizard. Turn on **Key Server** and pair again if needed. |
 | The app disappeared from the TV | Your [Developer Mode time](#developer-mode-time-limit) may have run out. Enable it again and reinstall the app. |
 
-If the problem continues, open an [issue](https://github.com/mert-ayhan/anizium-webos/issues) with the TV model, webOS version, app version and the error on the screen. If a **Teknik ayrıntı** (technical details) box appears, add a photo of it. The box never shows your session or video links. Leave out account details, IP addresses, pairing codes, network traces and signed media links.
+If the problem continues, open an [issue](https://github.com/mert-ayhan/anizium-webos/issues) with the TV model, webOS version, app version and the error on the screen. If a **Teknik ayrıntı** (technical details) box appears, add a photo of it. It stays for 10 seconds. The box never shows your session or video links. Leave out account details, IP addresses, pairing codes, network traces and signed media links.
 
 ## Privacy
 

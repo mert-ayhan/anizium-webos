@@ -201,3 +201,11 @@ test('a stall after playback has begun still refreshes the stream', async () => 
   await tv.wait(17000)
   assert.deepEqual(tv.lookups.map(x => [x.server, x.set_time]), [['1', undefined], ['1', '200']])
 })
+
+test('a failed link outside the relay names its host', async () => {
+  const link = 'https://v.example.org/gizli.mp4'
+  const tv = await setup('0', {head:0, broken:link, reply:{opening:null, subtitles:[],
+    groups:[{group:'ja', name:'ja', items:[{quality:1080, url:link}]}]}})
+  await tv.poll()
+  assert.equal(tv.notes[0], 'bağlantı: HTTP 0 röle dışı v.example.org')
+})

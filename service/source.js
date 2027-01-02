@@ -44,7 +44,7 @@ function describe(data, keep) {
   });
   var paths = media.register(links, keep);
   var next = 0;
-  // Other video hosts need no relay.
+  // Let the TV try a host the relay doesn't know. Older releases often can't.
   paths = paths.map(function (path, i) { return path || (/^https:\/\//.test(links[i]) ? links[i] : null); });
   groups = groups.map(function (group) {
     return {group: String(group.group), name: group.name, items: group.items.map(function (item) {

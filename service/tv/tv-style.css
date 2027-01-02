@@ -55,7 +55,7 @@ h2:empty { display:none; }
 .tile strong, .tile small { display:block; text-overflow:ellipsis; overflow:hidden; padding:0 .18rem; }
 .tile strong { margin-top:.65rem; font-size:1.43rem; }
 .tile small { font-size:1.24rem; color:#c3c5ce; margin-top:.14rem; font-weight:400; }
-.title { font-size:3.25rem; font-style:normal; padding-top:8.3rem; margin-bottom:2rem; width:92rem; }
+.title { font-size:3.25rem; font-style:normal; padding-top:8.3rem; margin-bottom:2rem; width:92rem; max-width:100%; }
 .empty { color:#c3c5ce; }
 .account .scroll { padding:5rem 11rem; background:radial-gradient(ellipse at 85% 33%,#311323,transparent 60%); }
 .people button { flex-direction:column-reverse; height:13rem; min-width:13rem; }

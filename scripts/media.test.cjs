@@ -63,13 +63,14 @@ test('MP4 forwards range and embed origin only, discards previous and closed pla
 
 test('HLS maps playlist-relative segments and preserves their query strings', async t => {
   const {send, register} = await setup(t, options => {
-    if (options.path === '/ep/main.m3u8') return [200, '#EXTM3U\n#EXTINF:4,\nclip.png?q=2\n#EXT-X-ENDLIST\n']
+    if (options.path === '/ep/main.m3u8') return [200, '#EXTM3U\n#EXT-X-VERSION:6\n#EXTINF:4,\nclip.png?q=2\n#EXT-X-ENDLIST\n']
     assert.equal(options.path, '/ep/clip.png?q=2')
     return [200, 'data']
   })
   const [path] = register(['https://p.aniziumserver.sbs/ep/main.m3u8'])
   const list = await send(path)
-  assert.equal(list.text, '#EXTM3U\n#EXTINF:4,\n' + path + '/0.ts\n#EXT-X-ENDLIST\n')
+  // The webOS 2 player refuses a higher version without reading the list.
+  assert.equal(list.text, '#EXTM3U\n#EXT-X-VERSION:3\n#EXTINF:4,\n' + path + '/0.ts\n#EXT-X-ENDLIST\n')
   const part = await send(path + '/0.ts')
   assert.equal(part.text, 'data')
   assert.equal(part.headers['content-type'], 'video/mp2t')
@@ -80,12 +81,26 @@ test('only relays Anizium media and segments from the same host', async t => {
   const links = ['https://p.aniziumserver.site/file.m3u8']
   for (const link of ['https://example.org/file.mp4', 'http://p.aniziumserver.site/file.mp4',
     'https://p.aniziumserver.site@example.org/file.mp4', 'https://p.aniziumserver.site\\@example.org/file.mp4',
-    'https://p.aniziumserver.site.example.org/file.mp4', 'https://p.aniziumserver.site/page.html']) {
+    'https://p.aniziumserver.site.example.org/file.mp4', 'https://p.aniziumserver.site/page.html',
+    'https://u.aniziumserver.sbs.example.org/file.mp4', 'https://example-aniziumserver.site/file.mp4']) {
     assert.deepEqual(register([link]), [null])
+  }
+  // Episodes with a 4K version come from other hosts, for every quality.
+  for (const host of ['p2.aniziumserver.site', 'p2.aniziumserver.sbs', 'u.aniziumserver.site', 'u.aniziumserver.sbs']) {
+    for (const type of ['mp4', 'm3u8']) assert.match(register(['https://' + host + '/file.' + type])[0], /^\/tv\/media\//)
   }
   const [path] = register(links)
   assert.equal((await send(path)).status, 502)
   assert.equal((await send(path + '/0.ts')).status, 404)
+})
+
+test('refuses playlists with features the relay does not map', async t => {
+  let extra
+  const {send, register} = await setup(t, () => [200, '#EXTM3U\n' + extra + '\n#EXTINF:4,\nclip.ts\n'])
+  const [path] = register(['https://p.aniziumserver.site/file.m3u8'])
+  for (extra of ['#EXT-X-MAP:URI="init.mp4"', '#EXT-X-KEY:METHOD=AES-128,URI="key"', '#EXT-X-STREAM-INF:BANDWIDTH=1', '#EXT-X-BYTERANGE:9@0']) {
+    assert.equal((await send(path)).status, 502)
+  }
 })
 
 test('preserves HTTP denials without forwarding a provider error page', async t => {
