@@ -84,10 +84,10 @@ yapamıyorsan çalıştırmam gereken komutu göster.
    ares-novacom --device lgtv --getkey
    ```
 
-4. [Son sürümün](https://github.com/mert-ayhan/anizium-webos/releases/latest) **Assets** bölümünden `co.anizium.tv_1.1.3_all.ipk` dosyasını indir. İndirdiğin klasörde kur ve aç.
+4. [Son sürümün](https://github.com/mert-ayhan/anizium-webos/releases/latest) **Assets** bölümünden `co.anizium.tv_1.1.4_all.ipk` dosyasını indir. İndirdiğin klasörde kur ve aç.
 
    ```sh
-   ares-install --device lgtv co.anizium.tv_1.1.3_all.ipk
+   ares-install --device lgtv co.anizium.tv_1.1.4_all.ipk
    ares-launch --device lgtv co.anizium.tv
    ```
 
@@ -130,7 +130,7 @@ Yeni IPK'yı indirdiğin klasörde çalıştır.
 
 ```sh
 ares-launch --device lgtv --close co.anizium.tv
-ares-install --device lgtv co.anizium.tv_1.1.3_all.ipk
+ares-install --device lgtv co.anizium.tv_1.1.4_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 
@@ -167,6 +167,7 @@ Developer Mode sınırlı bir süre açık kalır. Süre bittikten sonra TV yeni
 | **Anizium istemcisi yüklenemedi** | İnternet bağlantını kontrol edip **Tekrar Dene**'yi seç. Sürerse [uygulamayı güncelle](#güncelleme). Anizium kendi betiklerini değiştirdiğinde yeni sürüm gerekebilir. |
 | Video açılmıyor veya takılıyor | Hata ekranında **Kaynağı Değiştir**'i, oynatma sırasında menüdeki **Kaynak** düğmesini seç. Eski modeller 4K veya yüksek bit hızlı videoyu açamayabilir, **Kalite** menüsünden daha düşük bir seçenek dene. |
 | **Teknik ayrıntı** kutusunda **DNS yok**, **TCP yok** veya **TLS yok** yazıyor | TV video sunucusuna bağlanamıyor. TV'yi telefonunun mobil internetine bağlayıp dene. Video açılırsa sorun ev ağında veya internet sağlayıcısındadır, modemi yeniden başlat ve DNS ayarını kontrol et. |
+| **Teknik ayrıntı** kutusunda kurduğundan daha eski bir sürüm yazıyor | TV eski sürümü bellekte tutuyor. TV'nin fişini 10 saniye çekip tak. 1.1.4 ve sonrasını kurduğunda uygulama açılırken yeni sürüme kendisi geçer. |
 | **Yerel TV servisi zaman aşımına uğradı** | OK ile tekrar dene. Sürerse TV'yi yeniden başlat. Önce Developer Mode süresinin bitmediğini kontrol et. |
 | Bilgisayar TV'ye bağlanamıyor | TV'nin açık ve aynı ağda olduğunu kontrol et. IP adresi değiştiyse `ares-setup-device` sihirbazında **modify** ile düzelt. Gerekirse **Key Server**'ı açıp yeniden eşleştir. |
 | Uygulama TV'den kayboldu | [Developer Mode süresi](#developer-mode-süresi) bitmiş olabilir. Modu yeniden etkinleştirip uygulamayı kur. |

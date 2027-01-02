@@ -84,10 +84,10 @@ For any step you can't perform directly, give me the command to run.
    ares-novacom --device lgtv --getkey
    ```
 
-4. Download `co.anizium.tv_1.1.3_all.ipk` from **Assets** on the [latest release](https://github.com/mert-ayhan/anizium-webos/releases/latest). Install and open it from the download folder.
+4. Download `co.anizium.tv_1.1.4_all.ipk` from **Assets** on the [latest release](https://github.com/mert-ayhan/anizium-webos/releases/latest). Install and open it from the download folder.
 
    ```sh
-   ares-install --device lgtv co.anizium.tv_1.1.3_all.ipk
+   ares-install --device lgtv co.anizium.tv_1.1.4_all.ipk
    ares-launch --device lgtv co.anizium.tv
    ```
 
@@ -132,7 +132,7 @@ Run these from the folder containing the new IPK.
 
 ```sh
 ares-launch --device lgtv --close co.anizium.tv
-ares-install --device lgtv co.anizium.tv_1.1.3_all.ipk
+ares-install --device lgtv co.anizium.tv_1.1.4_all.ipk
 ares-launch --device lgtv co.anizium.tv
 ```
 
@@ -169,6 +169,7 @@ Developer Mode stays on for a limited time. If the TV restarts after the time ru
 | **Anizium istemcisi yüklenemedi** (client failed to load) | Check your internet connection and select **Tekrar Dene**. If it continues, [update the app](#update). A new version may be needed when Anizium changes its scripts. |
 | Video doesn't start or keeps stopping | Switch sources with **Kaynağı Değiştir** on the error screen, or **Kaynak** in the player menu. Older models may not play 4K or high-bitrate video, so try a lower option under **Kalite**. |
 | The **Teknik ayrıntı** box says **DNS yok**, **TCP yok** or **TLS yok** (no DNS, TCP or TLS) | The TV can't connect to the video server. Try connecting the TV to your phone's mobile hotspot. If the video plays there, the problem is in your home network or internet provider, so restart the router and check its DNS setting. |
+| The **Teknik ayrıntı** box shows an older version than the one you installed | The TV still has the old version in memory. Unplug the TV for 10 seconds. From 1.1.4 on, a newly installed version replaces the old one by itself when the app opens. |
 | **Yerel TV servisi zaman aşımına uğradı** (local service timed out) | Press OK to retry. If it continues, restart the TV. First check that your Developer Mode time hasn't run out. |
 | The computer can't reach the TV | Check that the TV is on and on the same network. If its IP address changed, choose **modify** in the `ares-setup-device` wizard. Turn on **Key Server** and pair again if needed. |
 | The app disappeared from the TV | Your [Developer Mode time](#developer-mode-time-limit) may have run out. Enable it again and reinstall the app. |

@@ -11,6 +11,8 @@ var net = require("./net");
 var service = new Service("co.anizium.tv.service");
 var TARGET_ORIGIN = "https://x.anizium.co";
 var PORT = 18420;
+// Read now: after an update the file on disk belongs to the new release.
+var VERSION = require("./package.json").version;
 var server = null;
 var listeningPort = null;
 var tvDir = path.resolve(__dirname, "tv");
@@ -98,7 +100,7 @@ function createLocalServer(callback) {
         "Content-Type": "application/json",
         "Cache-Control": "no-store"
       });
-      res.end(JSON.stringify({ok: true, version: require("./package.json").version}));
+      res.end(JSON.stringify({ok: true, version: VERSION}));
       return;
     }
 
@@ -194,6 +196,7 @@ service.register("start", function (message) {
     }
     message.respond({
       returnValue: true,
+      version: VERSION,
       port: port,
       url: "http://127.0.0.1:" + port
     });

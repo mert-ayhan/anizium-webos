@@ -80,6 +80,7 @@
       var errorDetailEl = document.getElementById("errorDetail");
       var retryBtn = document.getElementById("retryBtn");
       var launched = false;
+      var bridge;
 
       function showError(msg) {
         spinnerEl.style.display = "none";
@@ -112,39 +113,64 @@
           return;
         }
 
-        var timedOut = false;
+        var finished = false;
         var timer = setTimeout(function () {
-          if (!launched) {
-            timedOut = true;
-            showError("Yerel TV servisi zaman aşımına uğradı. Tekrar denemek için OK tuşuna basın.");
-          }
+          fail("Yerel TV servisi zaman aşımına uğradı. Tekrar denemek için OK tuşuna basın.");
         }, 20000);
-
-        try {
-          var bridge = new window.PalmServiceBridge();
-          bridge.onservicecallback = function (raw) {
-            if (timedOut || launched) return;
-            clearTimeout(timer);
-            try {
-              var res = JSON.parse(raw);
-              if (res && res.returnValue && res.url) {
-                showLoading("Anizium açılıyor...");
-                openUrl(res.url + "/");
-              } else {
-                showError("Servis yanıtı geçersiz: " + (res && res.errorText ? res.errorText : raw));
-              }
-            } catch (err) {
-              showError("Servis yanıtı okunamadı: " + String(err));
-            }
-          };
-          bridge.call(
-            "luna://co.anizium.tv.service/start",
-            JSON.stringify({ subscribe: true })
-          );
-        } catch (err) {
+        function fail(msg) {
+          if (finished) return;
+          finished = true;
           clearTimeout(timer);
-          showError("Servis başlatma hatası: " + String(err));
+          showError(msg);
         }
+
+        // Only the first answer to the latest call counts. A service that closes
+        // also answers every earlier call again.
+        function call(method, done) {
+          var own = bridge = new window.PalmServiceBridge();
+          var answered = false;
+          own.onservicecallback = function (raw) {
+            if (finished || answered || bridge !== own) return;
+            answered = true;
+            if (done) done(raw);
+          };
+          own.call("luna://co.anizium.tv.service/" + method, JSON.stringify(done ? { subscribe: true } : {}));
+        }
+
+        var attempts = 0, replaced = false;
+        function again() {
+          setTimeout(function () { if (!finished) connect(); }, 1000);
+        }
+        function connect() {
+          attempts++;
+          try {
+            call("start", function (raw) {
+              var res = null;
+              try { res = JSON.parse(raw); } catch (err) {}
+              if (!res || !res.returnValue || !res.url) {
+                // The service closes a few seconds after the app. A call that
+                // arrives just then fails, the next one starts it again.
+                if (attempts < 6) return again();
+                return fail("Servis yanıtı geçersiz: " + (res && res.errorText ? res.errorText : raw));
+              }
+              // An update can leave the old service running, with the old app in
+              // memory. Releases up to 1.1.3 report no version.
+              if (!replaced && res.version !== "__VERSION__") {
+                replaced = true;
+                showLoading("Yeni sürüme geçiliyor...");
+                call("quit");
+                return again();
+              }
+              finished = true;
+              clearTimeout(timer);
+              showLoading("Anizium açılıyor...");
+              openUrl(res.url + "/");
+            });
+          } catch (err) {
+            fail("Servis başlatma hatası: " + String(err));
+          }
+        }
+        connect();
       }
 
       retryBtn.addEventListener("click", startService);

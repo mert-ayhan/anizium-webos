@@ -41,7 +41,7 @@ function stageApp() {
     'service/package.json', 'service/services.json', 'service/ca.json', 'service/tv/shell.html'
   ]
   for (const file of files) write(file, fs.readFileSync(file))
-  write('app/index.html', read('app/index.html').replace('__VERSION__', version))
+  write('app/index.html', read('app/index.html').replace(/__VERSION__/g, version))
   script('service/tv/diagnostics.js', read('service/tv/diagnostics.js').replace('__VERSION__', version))
   for (const name of ['service', 'net', 'provider', 'media', 'source', 'api']) {
     script('service/' + name + '.js', read('service/' + name + '.js'))
